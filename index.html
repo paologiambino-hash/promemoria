@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Queste impostazioni servono per farla sembrare una vera app sul telefono -->
   <meta name="theme-color" content="#6366f1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -399,6 +398,7 @@
         selettore.onchange = () => {
           item.promemoria = selettore.value || null;
           item.notificato = false;
+          item.ultimoAvviso = 0;
           salva();
           chiediPermessoNotifiche();
           mostra();
@@ -516,6 +516,7 @@
                 salva();
                 chiediPermessoNotifiche();
                 mostra();
+                campoTesto.value = "";
                 parla("Perfetto! Ti ricorderò: " + risultato.testo + ", " + quandoParlato(risultato.promemoria));
               }
             } else {
@@ -577,20 +578,32 @@
       } catch {}
     }
 
+    const RIPETI_OGNI = 60000;
+
     function controllaPromemoria() {
       const adesso = Date.now();
       let cambiato = false;
 
       attivita.forEach((item) => {
-        if (!item.promemoria || item.notificato || item.fatta) return;
-        if (new Date(item.promemoria).getTime() <= adesso) {
+        if (!item.promemoria || item.fatta) return;
+        if (new Date(item.promemoria).getTime() > adesso) return;
+
+        const primoAvviso = !item.notificato;
+        const ultimo = item.ultimoAvviso || 0;
+
+        if (primoAvviso || adesso - ultimo >= RIPETI_OGNI) {
           item.notificato = true;
+          item.ultimoAvviso = adesso;
           cambiato = true;
 
           if ("Notification" in window && Notification.permission === "granted") {
-            try { new Notification("⏰ Promemoria", { body: item.testo }); } catch {}
+            try {
+              new Notification("⏰ Promemoria", {
+                body: primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora",
+              });
+            } catch {}
           }
-          parla("Promemoria: " + item.testo);
+          parla(primoAvviso ? "Promemoria: " + item.testo : "Te lo ricordo ancora: " + item.testo);
           suonoAvviso();
         }
       });
