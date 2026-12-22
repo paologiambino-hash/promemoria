@@ -563,17 +563,25 @@
     }
 
     function suonoAvviso() {
+      try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch {}
+
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [660, 880].forEach((freq, i) => {
+        ctx.resume();
+        const sequenza = [880, 660, 880, 660, 880, 660];
+        sequenza.forEach((freq, i) => {
+          const inizio = ctx.currentTime + i * 0.28;
           const nota = ctx.createOscillator();
           const vol = ctx.createGain();
+          nota.type = "square";
           nota.frequency.value = freq;
-          vol.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.25);
-          vol.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.25 + 0.2);
+          vol.gain.setValueAtTime(0.0001, inizio);
+          vol.gain.exponentialRampToValueAtTime(0.25, inizio + 0.02);
+          vol.gain.setValueAtTime(0.25, inizio + 0.18);
+          vol.gain.exponentialRampToValueAtTime(0.0001, inizio + 0.24);
           nota.connect(vol).connect(ctx.destination);
-          nota.start(ctx.currentTime + i * 0.25);
-          nota.stop(ctx.currentTime + i * 0.25 + 0.22);
+          nota.start(inizio);
+          nota.stop(inizio + 0.26);
         });
       } catch {}
     }
@@ -598,12 +606,14 @@
 
           if ("Notification" in window && Notification.permission === "granted") {
             try {
-              new Notification("⏰ Promemoria", {
+              new Notification("⏰ Ciao Paolo", {
                 body: primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora",
               });
             } catch {}
           }
-          parla(primoAvviso ? "Promemoria: " + item.testo : "Te lo ricordo ancora: " + item.testo);
+          parla(primoAvviso
+            ? "Ciao Paolo! Promemoria: " + item.testo
+            : "Ciao Paolo! Te lo ricordo ancora: " + item.testo);
           suonoAvviso();
         }
       });
