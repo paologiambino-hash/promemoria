@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Queste impostazioni servono per farla sembrare una vera app sul telefono -->
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Promemoria">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icona.svg">
+  <link rel="apple-touch-icon" href="icona-192.png">
+  <title>Le mie cose da fare</title>
+  <style>
+    :root {
+      --viola: #6366f1;
+      --viola-scuro: #4f46e5;
+      --verde: #22c55e;
+      --testo: #2b2b33;
+      --grigio: #8a8a99;
+      --sfondo: #f4f5fb;
+      --bianco: #ffffff;
+      --tinta: #eef0ff;
+      --richiamata: #fff5f5;
+      --ombra: 0 4px 16px rgba(40, 40, 80, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #f4f5fb 0%, #edeef9 100%);
+      background-color: var(--sfondo);
+      color: var(--testo);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%);
+      color: #fff;
+      padding: 20px 24px 24px;
+      padding-top: max(24px, env(safe-area-inset-top));
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.25);
+    }
+
+    .testata { max-width: 520px; margin: 0 auto; }
+
+    .saluto {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .barra-progresso {
+      margin-top: 14px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    #progresso {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: #fff;
+      transition: width 0.4s ease;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 16px 32px;
+    }
+
+    form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 22px;
+      padding: 10px;
+      background: var(--bianco);
+      border-radius: 20px;
+      box-shadow: var(--ombra);
+    }
+
+    input#nuova {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 10px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--testo);
+      outline: none;
+    }
+
+    input#nuova::placeholder { color: var(--grigio); }
+
+    button.aggiungi {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 14px;
+      background: var(--viola);
+      color: #fff;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    button.aggiungi:active { transform: scale(0.92); background: var(--viola-scuro); }
+
+    button.microfono {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 14px;
+      background: var(--tinta);
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button.microfono:active { transform: scale(0.92); }
+
+    button.microfono:disabled { opacity: 0.4; cursor: default; }
+
+    button.microfono.in-ascolto {
+      background: #e05252;
+      animation: pulsa 1.2s infinite;
+    }
+
+    @keyframes pulsa {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(224, 82, 82, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(224, 82, 82, 0); }
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bianco);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--ombra);
+      border-left: 4px solid transparent;
+      animation: entra 0.25s ease;
+    }
+
+    li.con-orario { border-left-color: var(--viola); }
+
+    @keyframes entra {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .spunta {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: 2px solid #c9cbe0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    li.fatta { opacity: 0.6; }
+
+    li.fatta .spunta {
+      background: var(--verde);
+      border-color: var(--verde);
+    }
+
+    li.fatta .spunta::after {
+      content: "✓";
+      color: #fff;
+      font-size: 16px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%);
+    }
+
+    li.fatta .testo {
+      text-decoration: line-through;
+      color: var(--grigio);
+    }
+
+    .corpo {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .testo { font-size: 1rem; line-height: 1.35; word-break: break-word; }
+
+    button.elimina {
+      border: none;
+      background: transparent;
+      color: #c0c3d5;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: color 0.15s;
+    }
+
+    button.elimina:hover { color: #e05252; }
+
+    .scadenza {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--viola);
+      background: var(--tinta);
+      padding: 3px 9px;
+      border-radius: 999px;
+      line-height: 1.5;
+    }
+
+    button.orologio {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: var(--tinta);
+      cursor: pointer;
+      font-size: 1rem;
+      opacity: 0.75;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button.orologio:hover { opacity: 1; }
+    button.orologio:active { transform: scale(0.9); }
+
+    .selettore-ora { display: none; }
+
+    li.richiamata {
+      background: var(--richiamata);
+      border-left-color: #e05252;
+    }
+
+    .vuoto {
+      text-align: center;
+      color: var(--grigio);
+      padding: 48px 20px;
+      font-size: 1rem;
+    }
+
+    .vuoto::before {
+      content: "🌴";
+      display: block;
+      font-size: 2.6rem;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: #b0b3c5;
+      font-size: 0.75rem;
+      padding: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --testo: #e8e9f3;
+        --grigio: #9aa0b5;
+        --sfondo: #14151f;
+        --bianco: #22242f;
+        --tinta: #33354a;
+        --richiamata: #3a2428;
+        --ombra: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+
+      body { background: linear-gradient(180deg, #14151f 0%, #191a26 100%); }
+      .scadenza { color: #b7bcff; }
+      .spunta { border-color: #565b78; }
+      button.elimina { color: #6b7089; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="testata">
+      <div class="saluto" id="saluto"></div>
+      <h1>Le mie cose da fare 📝</h1>
+      <p id="contatore"></p>
+      <div class="barra-progresso" aria-hidden="true"><div id="progresso"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <form id="modulo" autocomplete="off">
+      <input id="nuova" type="text" placeholder="Scrivi qui, oppure tocca 🎤 e parla..." aria-label="Nuova attività">
+      <button class="microfono" id="microfono" type="button" aria-label="Aggiungi con la voce">🎤</button>
+      <button class="aggiungi" type="submit" aria-label="Aggiungi">+</button>
+    </form>
+
+    <ul id="lista"></ul>
+    <p id="vuoto" class="vuoto" hidden>Non hai nulla da fare. Goditela! 😎</p>
+  </main>
+
+  <footer>Le attività sono salvate solo su questo dispositivo</footer>
+
+  <script>
+    const CHIAVE = "promemoria-attivita";
+
+    let attivita = carica();
+
+    function carica() {
+      try {
+        return JSON.parse(localStorage.getItem(CHIAVE)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function salva() {
+      localStorage.setItem(CHIAVE, JSON.stringify(attivita));
+    }
+
+    function mostra() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      attivita.forEach((item) => {
+        const li = document.createElement("li");
+        if (item.fatta) li.classList.add("fatta");
+        if (item.notificato && !item.fatta) li.classList.add("richiamata");
+        if (item.promemoria) li.classList.add("con-orario");
+
+        const spunta = document.createElement("button");
+        spunta.className = "spunta";
+        spunta.setAttribute("aria-label", "Segna come fatta");
+        spunta.onclick = () => {
+          item.fatta = !item.fatta;
+          salva();
+          mostra();
+        };
+
+        const testo = document.createElement("span");
+        testo.className = "testo";
+        testo.textContent = item.testo;
+
+        const orologio = document.createElement("button");
+        orologio.className = "orologio";
+        orologio.textContent = "⏰";
+        orologio.setAttribute("aria-label", "Imposta promemoria");
+
+        const selettore = document.createElement("input");
+        selettore.type = "datetime-local";
+        selettore.className = "selettore-ora";
+        selettore.value = item.promemoria || "";
+
+        orologio.onclick = () => {
+          try { selettore.showPicker(); } catch { selettore.click(); }
+        };
+
+        selettore.onchange = () => {
+          item.promemoria = selettore.value || null;
+          item.notificato = false;
+          salva();
+          chiediPermessoNotifiche();
+          mostra();
+        };
+
+        const scadenza = document.createElement("span");
+        scadenza.className = "scadenza";
+        scadenza.hidden = !item.promemoria;
+        scadenza.textContent = item.promemoria ? format(item.promemoria) : "";
+
+        const elimina = document.createElement("button");
+        elimina.className = "elimina";
+        elimina.textContent = "×";
+        elimina.setAttribute("aria-label", "Elimina");
+        elimina.onclick = () => {
+          attivita = attivita.filter((a) => a.id !== item.id);
+          salva();
+          mostra();
+        };
+
+        const corpo = document.createElement("div");
+        corpo.className = "corpo";
+        corpo.append(testo, scadenza);
+
+        li.append(spunta, corpo, orologio, selettore, elimina);
+        lista.append(li);
+      });
+
+      const daFare = attivita.filter((a) => !a.fatta).length;
+      document.getElementById("contatore").textContent =
+        daFare === 0 ? "Tutto fatto, bravissimo!" :
+        daFare === 1 ? "1 cosa da fare" : `${daFare} cose da fare`;
+
+      document.getElementById("vuoto").hidden = attivita.length > 0;
+
+      const fatte = attivita.length - daFare;
+      const percentuale = attivita.length ? Math.round((fatte / attivita.length) * 100) : 0;
+      document.getElementById("progresso").style.width = percentuale + "%";
+    }
+
+    document.getElementById("modulo").onsubmit = (evento) => {
+      evento.preventDefault();
+      const campo = document.getElementById("nuova");
+      const testo = campo.value.trim();
+      if (testo === "") return;
+
+      attivita.unshift({ id: Date.now(), testo, fatta: false });
+      campo.value = "";
+      salva();
+      mostra();
+      campo.focus();
+    };
+
+    const oraDelGiorno = new Date().getHours();
+    document.getElementById("saluto").textContent =
+      oraDelGiorno >= 5 && oraDelGiorno < 12 ? "Buongiorno ☀️" :
+      oraDelGiorno >= 12 && oraDelGiorno < 18 ? "Buon pomeriggio 🌤️" :
+      oraDelGiorno >= 18 && oraDelGiorno < 23 ? "Buonasera 🌙" : "Buonanotte 😴";
+
+    mostra();
+
+    function parla(testo) {
+      if (!("speechSynthesis" in window)) return;
+      const frase = new SpeechSynthesisUtterance(testo);
+      frase.lang = "it-IT";
+      frase.rate = 1.05;
+      const voce = speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith("it"));
+      if (voce) frase.voice = voce;
+      speechSynthesis.speak(frase);
+    }
+
+    const RiconoscimentoVoce = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let riconoscimento = null;
+    let inAscolto = false;
+
+    const bottoneMicrofono = document.getElementById("microfono");
+    const campoTesto = document.getElementById("nuova");
+
+    function fermaAscolto() {
+      inAscolto = false;
+      bottoneMicrofono.classList.remove("in-ascolto");
+      if (riconoscimento) riconoscimento.stop();
+    }
+
+    if (RiconoscimentoVoce) {
+      riconoscimento = new RiconoscimentoVoce();
+      riconoscimento.lang = "it-IT";
+      riconoscimento.interimResults = true;
+      riconoscimento.continuous = false;
+
+      riconoscimento.onresult = (evento) => {
+        let testo = "";
+        for (let i = evento.resultIndex; i < evento.results.length; i++) {
+          testo += evento.results[i][0].transcript;
+        }
+        campoTesto.value = testo;
+
+        if (evento.results[evento.results.length - 1].isFinal) {
+          fermaAscolto();
+          const aggiunta = testo.trim();
+          if (aggiunta !== "") {
+            const risultato = interpretaPromemoria(aggiunta);
+
+            if (risultato.promemoria) {
+              if (risultato.testo === "") {
+                parla("Ok, ma dimmi anche cosa devo ricordarti. Prova a dire: ricordami domani alle nove di fare qualcosa.");
+              } else {
+                attivita.unshift({
+                  id: Date.now(),
+                  testo: risultato.testo,
+                  fatta: false,
+                  promemoria: risultato.promemoria,
+                  notificato: false,
+                });
+                salva();
+                chiediPermessoNotifiche();
+                mostra();
+                parla("Perfetto! Ti ricorderò: " + risultato.testo + ", " + quandoParlato(risultato.promemoria));
+              }
+            } else {
+              document.getElementById("modulo").requestSubmit();
+              parla("Ho aggiunto: " + aggiunta);
+            }
+          }
+        }
+      };
+
+      riconoscimento.onerror = fermaAscolto;
+      riconoscimento.onend = () => {
+        inAscolto = false;
+        bottoneMicrofono.classList.remove("in-ascolto");
+      };
+
+      bottoneMicrofono.onclick = () => {
+        if (inAscolto) {
+          fermaAscolto();
+        } else {
+          inAscolto = true;
+          bottoneMicrofono.classList.add("in-ascolto");
+          campoTesto.value = "";
+          riconoscimento.start();
+        }
+      };
+    } else {
+      bottoneMicrofono.disabled = true;
+    }
+
+    function format(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      return d.toLocaleString("it-IT", {
+        weekday: "short", day: "numeric", month: "short",
+        hour: "2-digit", minute: "2-digit",
+      });
+    }
+
+    function chiediPermessoNotifiche() {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+    }
+
+    function suonoAvviso() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [660, 880].forEach((freq, i) => {
+          const nota = ctx.createOscillator();
+          const vol = ctx.createGain();
+          nota.frequency.value = freq;
+          vol.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.25);
+          vol.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.25 + 0.2);
+          nota.connect(vol).connect(ctx.destination);
+          nota.start(ctx.currentTime + i * 0.25);
+          nota.stop(ctx.currentTime + i * 0.25 + 0.22);
+        });
+      } catch {}
+    }
+
+    function controllaPromemoria() {
+      const adesso = Date.now();
+      let cambiato = false;
+
+      attivita.forEach((item) => {
+        if (!item.promemoria || item.notificato || item.fatta) return;
+        if (new Date(item.promemoria).getTime() <= adesso) {
+          item.notificato = true;
+          cambiato = true;
+
+          if ("Notification" in window && Notification.permission === "granted") {
+            try { new Notification("⏰ Promemoria", { body: item.testo }); } catch {}
+          }
+          parla("Promemoria: " + item.testo);
+          suonoAvviso();
+        }
+      });
+
+      if (cambiato) { salva(); mostra(); }
+    }
+
+    setInterval(controllaPromemoria, 20000);
+    controllaPromemoria();
+
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    function inLocale(d) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+      "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+
+    function quandoParlato(iso) {
+      return new Date(iso).toLocaleString("it-IT", {
+        weekday: "long", hour: "2-digit", minute: "2-digit",
+      });
+    }
+
+    function interpretaPromemoria(frase) {
+      const minuscolo = frase.toLowerCase();
+      let testo = frase.trim();
+
+      const giorni = { domenica: 0, lunedi: 1, martedi: 2, mercoledi: 3, giovedi: 4, venerdi: 5, sabato: 6 };
+      const numeri = { "un'": 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5,
+                      sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12 };
+
+      const daRimuovere = [];
+      let data = null;
+
+      const mTra = minuscolo.match(/tra\s+([\w'’]+)\s+(minut[oi]|or[ae])/);
+      if (mTra) {
+        const parola = mTra[1].replace("’", "'");
+        let quantita = parola === "mezz'ora" ? 0.5 : numeri[parola];
+        if (quantita === undefined) quantita = parseInt(parola, 10);
+        if (!isNaN(quantita) && quantita > 0) {
+          const unita = mTra[2].startsWith("or") ? 3600000 : 60000;
+          data = new Date(Date.now() + quantita * unita);
+          daRimuovere.push({ inizio: mTra.index, fine: mTra.index + mTra[0].length });
+        }
+      }
+
+      if (!data) {
+        let ora = null;
+        let minuti = 0;
+
+        const mOra = minuscolo.match(/alle\s+(\d{1,2})(?:[:.](\d{2}))?(\s+e\s+mezza)?/);
+        const mOraParola = mOra ? null : minuscolo.match(/alle\s+([\w'’]+)/);
+
+        if (mOra) {
+          ora = parseInt(mOra[1], 10);
+          minuti = mOra[2] ? parseInt(mOra[2], 10) : 0;
+          if (mOra[3]) minuti = 30;
+          daRimuovere.push({ inizio: mOra.index, fine: mOra.index + mOra[0].length });
+        } else if (mOraParola) {
+          const parola = mOraParola[1].replace("’", "'");
+          if (parola === "mezzanotte") ora = 0;
+          else if (parola === "mezzogiorno") ora = 12;
+          else if (numeri[parola] !== undefined) ora = numeri[parola];
+          if (ora !== null) daRimuovere.push({ inizio: mOraParola.index, fine: mOraParola.index + mOraParola[0].length });
+        }
+
+        const mGiorno = minuscolo.match(/dopodomani|domani|oggi|stasera|domenica|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato/);
+        let giorno = null;
+        if (mGiorno) {
+          giorno = mGiorno[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          daRimuovere.push({ inizio: mGiorno.index, fine: mGiorno.index + mGiorno[0].length });
+        }
+
+        const eSera = /di\s+sera|di\s+notte|del\s+pomeriggio/.test(minuscolo);
+        minuscolo.replace(/di\s+mattina|del\s+mattino|di\s+sera|di\s+notte|del\s+pomeriggio|di\s+pomeriggio/g,
+          (m, i) => { daRimuovere.push({ inizio: i, fine: i + m.length }); return m; });
+
+        if (ora !== null || giorno) {
+          const d = new Date();
+          d.setSeconds(0, 0);
+
+          if (giorno === "domani") d.setDate(d.getDate() + 1);
+          else if (giorno === "dopodomani") d.setDate(d.getDate() + 2);
+          else if (giorno && giorni[giorno] !== undefined) {
+            let diff = (giorni[giorno] - d.getDay() + 7) % 7;
+            if (diff === 0 && (ora === null || ora <= d.getHours())) diff = 7;
+            d.setDate(d.getDate() + diff);
+          }
+
+          if (ora === null) {
+            d.setHours(giorno === "stasera" ? 20 : 9, 0);
+          } else {
+            let h = ora;
+            if ((eSera || giorno === "stasera") && h < 12) h += 12;
+            d.setHours(h, minuti);
+          }
+
+          if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+          data = inLocale(d);
+        }
+      }
+
+      daRimuovere.sort((a, b) => b.inizio - a.inizio);
+      daRimuovere.forEach((pezzo) => {
+        testo = testo.slice(0, pezzo.inizio) + testo.slice(pezzo.fine);
+      });
+
+      testo = testo.replace(/^\s*(ricordami|ricordamelo|ricordati|ricordare di|promemoria)\s*[,:]?\s*/i, "");
+      testo = testo.replace(/^\s*(di|del|della|dei|delle|che|a|da|per)\s+/i, "");
+      testo = testo.replace(/[.,;!?]+$/g, "").trim();
+
+      return { testo: testo, promemoria: data };
+    }
+  </script>
+
+</body>
+</html>

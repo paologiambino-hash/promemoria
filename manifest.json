@@ -1,0 +1,14 @@
+{
+  "name": "Le mie cose da fare",
+  "short_name": "Promemoria",
+  "description": "Promemoria con assistente vocale",
+  "lang": "it",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5fb",
+  "theme_color": "#6366f1",
+  "icons": [
+    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
