@@ -1,0 +1,44 @@
+package it.paolo.promemoria;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+import org.json.JSONObject;
+
+/** Riceve la sveglia anche quando l'app è chiusa e prepara la ripetizione successiva. */
+public class PromemoriaReceiver extends BroadcastReceiver {
+    private static final long RIPETI_DOPO = 60000L;
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        String azione = intent.getAction();
+        if (Intent.ACTION_BOOT_COMPLETED.equals(azione)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(azione)) {
+            PromemoriaStore.ripianifica(context);
+            return;
+        }
+        if (!AlarmScheduler.AZIONE_ALLARME.equals(azione)) return;
+
+        String id = intent.getStringExtra("id");
+        if (id == null) return;
+        JSONObject promemoria = PromemoriaStore.trova(context, id);
+        if (promemoria == null) {
+            AlarmScheduler.cancella(context, id);
+            return;
+        }
+
+        NotificationHelper.mostra(
+                context,
+                id,
+                promemoria.optString("testo", "Promemoria"),
+                intent.getBooleanExtra("ripetizione", false)
+        );
+        AlarmScheduler.programma(
+                context,
+                id,
+                System.currentTimeMillis() + RIPETI_DOPO,
+                true
+        );
+    }
+}
