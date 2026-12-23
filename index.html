@@ -299,6 +299,34 @@
       padding: 12px;
     }
 
+    .toast-avviso {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 20px;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--viola);
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(40, 40, 80, 0.35);
+      z-index: 50;
+      cursor: pointer;
+      animation: entra 0.25s ease;
+    }
+
+    #prova-notifica {
+      background: var(--tinta);
+      color: var(--testo);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+
     @media (prefers-color-scheme: dark) {
       :root {
         --testo: #e8e9f3;
@@ -339,7 +367,10 @@
     <p id="vuoto" class="vuoto" hidden>Non hai nulla da fare. Goditela! 😎</p>
   </main>
 
-  <footer>Le attività sono salvate solo su questo dispositivo</footer>
+  <footer>
+    <button id="prova-notifica" type="button">🔔 Prova l'avviso</button>
+    <div>Le attività sono salvate solo su questo dispositivo</div>
+  </footer>
 
   <script>
     const CHIAVE = "promemoria-attivita";
@@ -586,6 +617,40 @@
       } catch {}
     }
 
+    async function mandaNotifica(titolo, corpo) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, rifiuta) => setTimeout(rifiuta, 3000)),
+          ]);
+          await reg.showNotification(titolo, {
+            body: corpo,
+            icon: "icona.svg",
+            vibrate: [400, 150, 400, 150, 400],
+            tag: "promemoria-avviso",
+            renotify: true,
+          });
+          return;
+        }
+      } catch {}
+      try { new Notification(titolo, { body: corpo }); } catch {}
+    }
+
+    function mostraAvvisoSchermo(testo) {
+      const vecchio = document.querySelector(".toast-avviso");
+      if (vecchio) vecchio.remove();
+
+      const avviso = document.createElement("div");
+      avviso.className = "toast-avviso";
+      avviso.innerHTML = "<strong>⏰ Ciao Paolo</strong><br>";
+      avviso.append(document.createTextNode(testo));
+      avviso.onclick = () => avviso.remove();
+      document.body.append(avviso);
+      setTimeout(() => avviso.remove(), 20000);
+    }
+
     const RIPETI_OGNI = 60000;
 
     function controllaPromemoria() {
@@ -604,13 +669,9 @@
           item.ultimoAvviso = adesso;
           cambiato = true;
 
-          if ("Notification" in window && Notification.permission === "granted") {
-            try {
-              new Notification("⏰ Ciao Paolo", {
-                body: primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora",
-              });
-            } catch {}
-          }
+          mandaNotifica("⏰ Ciao Paolo",
+            primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
+          mostraAvvisoSchermo(primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
           parla(primoAvviso
             ? "Ciao Paolo! Promemoria: " + item.testo
             : "Ciao Paolo! Te lo ricordo ancora: " + item.testo);
@@ -627,6 +688,14 @@
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
+
+    document.getElementById("prova-notifica").onclick = () => {
+      chiediPermessoNotifiche();
+      suonoAvviso();
+      parla("Ciao Paolo! Questa è una prova di avviso.");
+      mostraAvvisoSchermo("Prova di avviso: se leggi questo messaggio, funziona!");
+      setTimeout(() => mandaNotifica("⏰ Ciao Paolo", "Prova di notifica: funziona!"), 1500);
+    };
 
     function inLocale(d) {
       const pad = (n) => String(n).padStart(2, "0");
