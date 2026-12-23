@@ -19,6 +19,21 @@ jobs:
       - name: Scarica il codice
         uses: actions/checkout@v4
 
+      - name: Controlla l'interfaccia
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/promemoria-interfaccia.js").write_text(script, encoding="utf-8")
+          assert 'id="apri-impostazioni"' in html
+          assert 'id="pannello-impostazioni"' in html
+          assert "Ciao Paolo" not in html
+          assert "impostazioni.ripetizione * 60000" in html
+          PY
+          node --check /tmp/promemoria-interfaccia.js
+
       - name: Prepara Java 17
         uses: actions/setup-java@v4
         with:
@@ -50,6 +65,6 @@ jobs:
         with:
           tag_name: android-r${{ github.run_number }}
           name: Promemoria Android ${{ github.run_number }}
-          body: App Android con sveglie di sistema, avvisi sonori e ripetizione dei promemoria.
+          body: App Android con menu Impostazioni, nome personalizzabile, sveglie di sistema, avvisi sonori e ripetizione dei promemoria.
           files: android/app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
