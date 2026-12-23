@@ -14,7 +14,8 @@ final class Impostazioni {
     private static final String SUONO = "suono";
     private static final String VIBRAZIONE = "vibrazione";
     private static final String VOCE = "voce";
-    private static final String COMANDI_BLOCCO = "comandi_blocco";
+    private static final String VOLUME_VOCE = "volumeVoce";
+    private static final String COMANDI_BLOCCO = "comandiBlocco";
 
     private Impostazioni() {}
 
@@ -36,12 +37,17 @@ final class Impostazioni {
                 ripetizione = 1;
             }
 
+            int volumeVoce = valori.optInt(VOLUME_VOCE, 100);
+            if (volumeVoce < 0) volumeVoce = 0;
+            if (volumeVoce > 100) volumeVoce = 100;
+
             preferenze(context).edit()
                     .putString(NOME, nome)
                     .putInt(RIPETIZIONE, ripetizione)
                     .putBoolean(SUONO, valori.optBoolean(SUONO, true))
                     .putBoolean(VIBRAZIONE, valori.optBoolean(VIBRAZIONE, true))
                     .putBoolean(VOCE, valori.optBoolean(VOCE, true))
+                    .putInt(VOLUME_VOCE, volumeVoce)
                     .putBoolean(COMANDI_BLOCCO, valori.optBoolean(COMANDI_BLOCCO, false))
                     .apply();
         } catch (JSONException ignored) {
@@ -67,6 +73,13 @@ final class Impostazioni {
 
     static boolean voce(Context context) {
         return preferenze(context).getBoolean(VOCE, true);
+    }
+
+    static float voceVolume(Context context) {
+        int valore = preferenze(context).getInt(VOLUME_VOCE, 100);
+        if (valore < 0) valore = 0;
+        if (valore > 100) valore = 100;
+        return valore / 100f;
     }
 
     static boolean comandiBlocco(Context context) {
