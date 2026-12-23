@@ -42,6 +42,9 @@ public class GaiaService extends Service implements RecognitionListener {
     private static final int ATTESA_COMANDO = 2;
     private static final int RISPOSTA = 3;
     private static final int CAMPIONI_AL_SECONDO = 16000;
+    // Quanto aspettare dopo che Gaia ha finito di parlare prima di tornare ad ascoltare,
+    // così la sua stessa voce (eco compresa) non viene scambiata per il comando dell'utente.
+    private static final long RITARDO_DOPO_PARLATO = 2000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private SpeechRecognizer riconoscimento;
@@ -57,6 +60,9 @@ public class GaiaService extends Service implements RecognitionListener {
     private OutputStream scrittoreAudio;
     private Thread threadAudio;
     private volatile boolean audioAttivo;
+    // Vero mentre Gaia sta parlando e per i RITARDO_DOPO_PARLATO ms successivi:
+    // in questo periodo il microfono in flusso continuo viene azzerato (vedi leggiAudio).
+    private volatile boolean silenziatoPerParlato;
 
     private final Runnable riparti = new Runnable() {
         @Override public void run() { avviaAscolto(); }
@@ -170,9 +176,12 @@ public class GaiaService extends Service implements RecognitionListener {
     }
 
     private void dopoVoce(String utteranceId) {
+        // Il microfono resta silenziato ancora per RITARDO_DOPO_PARLATO ms dopo la fine del parlato,
+        // per lasciare che l'eco si esaurisca prima di riascoltare.
+        handler.postDelayed(() -> silenziatoPerParlato = false, RITARDO_DOPO_PARLATO);
         if (inPausa) return;
-        if ("gaia-invito".equals(utteranceId)) vaiInAttesaDiComando(150);
-        else if ("gaia-risposta".equals(utteranceId)) vaiInAttesaDiGaia(250);
+        if ("gaia-invito".equals(utteranceId)) vaiInAttesaDiComando(RITARDO_DOPO_PARLATO);
+        else if ("gaia-risposta".equals(utteranceId)) vaiInAttesaDiGaia(RITARDO_DOPO_PARLATO);
     }
 
     private Intent intentRiconoscimento() {
@@ -266,6 +275,9 @@ public class GaiaService extends Service implements RecognitionListener {
             try {
                 int letti = microfono.read(blocco, 0, blocco.length);
                 if (letti <= 0) break;
+                // Mentre Gaia parla (e per un breve periodo dopo) si azzera l'audio invece di
+                // inviarlo al riconoscimento, così non registra la propria voce.
+                if (silenziatoPerParlato) java.util.Arrays.fill(blocco, 0, letti, (byte) 0);
                 scrittoreAudio.write(blocco, 0, letti);
             } catch (IOException | IllegalStateException eccezione) {
                 break;
@@ -350,6 +362,7 @@ public class GaiaService extends Service implements RecognitionListener {
     }
 
     private void parlaConVolume(String testo, String id) {
+        silenziatoPerParlato = true;
         Bundle parametri = new Bundle();
         parametri.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Impostazioni.voceVolume(this));
         sintesi.speak(testo, TextToSpeech.QUEUE_FLUSH, parametri, id);
