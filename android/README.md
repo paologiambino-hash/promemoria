@@ -10,6 +10,7 @@ Questa versione usa `AlarmManager` e le notifiche di sistema, quindi gli avvisi 
 - Dopo il riavvio del telefono i promemoria vengono programmati di nuovo.
 - Il riconoscimento e la sintesi vocali usano le funzioni di Android.
 - Il volume della voce di Gaia e degli avvisi parlati si regola dalle Impostazioni, da 0 a 100.
+- Quando l'app è aperta, il tasto **volume +** avvia l'ascolto di Gaia. Non funziona con lo schermo bloccato perché Android lo impedisce alle app normali.
 - Le attività e le impostazioni restano salvate sul dispositivo.
 
 ## Gaia, comandi vocali
@@ -26,6 +27,6 @@ Dopo la frase **“Gaia, ci sei?”** si può dettare un comando:
 
 Le operazioni eseguite mentre la WebView è chiusa vengono conservate in una coda e applicate all'interfaccia quando l'app torna attiva. La copia Android comprende anche le attività senza orario, così i comandi possono trovarle.
 
-L'ascolto continuo aumenta il consumo energetico e dipende dal servizio di riconoscimento vocale installato. L'indicatore del microfono può lampeggiare: Android lo mostra durante ogni singola sessione di riconoscimento, e l'app riapre subito l'ascolto quando la sessione termina. Alcuni produttori interrompono i servizi a schermo spento: in quel caso è necessario riaprire l'app e riattivare Gaia. Dopo un riavvio Android non viene riavviato automaticamente il microfono, perché le versioni recenti del sistema limitano questo tipo di servizio in background.
+Su Android 13 e versioni successive Gaia apre il microfono in continuo e lo passa al riconoscimento, riducendo l'apertura e la chiusura ripetute. Sui telefoni più vecchi resta il funzionamento con sessioni brevi e riaperte. L'indicatore del microfono resta comunque visibile per Trasparenza Android e il consumo della batteria aumenta quando la modalità è attiva. Alcuni produttori interrompono i servizi a schermo spento: in quel caso è necessario riaprire l'app e riattivare Gaia. Dopo un riavvio Android non viene riavviato automaticamente il microfono, perché le versioni recenti del sistema limitano questo tipo di servizio in background.
 
 La compilazione automatica usa Java 17, Gradle 8.9 e Android Gradle Plugin 8.7.3. Prima della compilazione viene anche controllata la sintassi JavaScript dell'interfaccia. L'APK di prova è firmato con la chiave debug generata durante la compilazione ed è destinato all'installazione diretta, non alla pubblicazione sul Play Store.

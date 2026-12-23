@@ -15,6 +15,7 @@ import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -209,6 +210,16 @@ public class MainActivity extends Activity {
             if (concesso) GaiaService.aggiorna(this);
             else pronuncia("Per attivare Gaia devi consentire l'uso del microfono.");
         }
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent evento) {
+        // Dentro l'app, il tasto volume + avvia l'ascolto di Gaia.
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP && evento.getRepeatCount() == 0) {
+            avviaRiconoscimentoVocale();
+            return true;
+        }
+        return super.onKeyDown(keyCode, evento);
     }
 
     @Override
