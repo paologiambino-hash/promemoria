@@ -94,9 +94,9 @@
     form {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 18px 0 22px;
-      padding: 10px;
+      gap: 12px;
+      margin: 18px 0 24px;
+      padding: 12px;
       background: var(--bianco);
       border-radius: 20px;
       box-shadow: var(--ombra);
@@ -165,16 +165,16 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
     li {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       background: var(--bianco);
       border-radius: 18px;
-      padding: 14px;
+      padding: 18px 16px;
       box-shadow: var(--ombra);
       border-left: 4px solid transparent;
       animation: entra 0.25s ease;
@@ -226,19 +226,21 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 8px;
+      padding-right: 4px;
     }
 
-    .testo { font-size: 1rem; line-height: 1.35; word-break: break-word; }
+    .testo { font-size: 1.05rem; line-height: 1.5; word-break: break-word; }
 
     button.elimina {
       border: none;
       background: transparent;
       color: #c0c3d5;
-      font-size: 1.3rem;
+      font-size: 1.5rem;
       cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 36px;
+      border-radius: 10px;
       transition: color 0.15s;
     }
 
@@ -257,8 +259,8 @@
 
     button.orologio {
       flex-shrink: 0;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       border: none;
       border-radius: 50%;
       background: var(--tinta);
