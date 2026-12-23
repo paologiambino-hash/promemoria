@@ -468,6 +468,7 @@
     // L'elenco delle attività, salvato nella memoria del browser
     const CHIAVE = "promemoria-attivita";
     const GIORNI_STORICO = 7;
+    const ANDROID = typeof window.AndroidPromemoria !== "undefined";
 
     let attivita = carica();
 
@@ -481,6 +482,24 @@
 
     function salva() {
       localStorage.setItem(CHIAVE, JSON.stringify(attivita));
+    }
+
+    // Nella versione Android gli avvisi sono affidati alla sveglia di sistema:
+    // funzionano anche quando il telefono non sta usando l'app.
+    function programmaNativo(item) {
+      if (!ANDROID || !item || item.fatta || !item.promemoria) return;
+      const quando = new Date(item.promemoria).getTime();
+      if (!Number.isNaN(quando)) {
+        AndroidPromemoria.programma(String(item.id), item.testo, quando);
+      }
+    }
+
+    function cancellaNativo(item) {
+      if (ANDROID && item) AndroidPromemoria.cancella(String(item.id));
+    }
+
+    function sincronizzaNativo() {
+      if (ANDROID) AndroidPromemoria.sincronizza(JSON.stringify(attivita));
     }
 
     // Conserva oggi e i sei giorni precedenti. Le cose ancora da fare
@@ -522,8 +541,13 @@
         spunta.onclick = () => {
           item.fatta = !item.fatta;
           // Ricorda il giorno e l'ora in cui l'hai completata
-          if (item.fatta) item.completataIl = inLocale(new Date());
-          else delete item.completataIl;
+          if (item.fatta) {
+            item.completataIl = inLocale(new Date());
+            cancellaNativo(item);
+          } else {
+            delete item.completataIl;
+            programmaNativo(item);
+          }
           salva();
           mostra();
         };
@@ -552,8 +576,10 @@
           item.promemoria = selettore.value || null;
           item.notificato = false;
           item.ultimoAvviso = 0;
-          salva();
           chiediPermessoNotifiche();
+          if (item.promemoria) programmaNativo(item);
+          else cancellaNativo(item);
+          salva();
           mostra();
         };
 
@@ -568,6 +594,7 @@
         elimina.textContent = "×";
         elimina.setAttribute("aria-label", "Elimina");
         elimina.onclick = () => {
+          cancellaNativo(item);
           attivita = attivita.filter((a) => a.id !== item.id);
           salva();
           mostra();
@@ -646,6 +673,7 @@
           ripristina.onclick = () => {
             item.fatta = false;
             delete item.completataIl;
+            programmaNativo(item);
             salva();
             mostra();
           };
@@ -689,12 +717,18 @@
       oraDelGiorno >= 18 && oraDelGiorno < 23 ? "Buonasera 🌙" : "Buonanotte 😴";
 
     eliminaStoricoVecchio();
+    if (ANDROID) chiediPermessoNotifiche();
+    sincronizzaNativo();
     mostra();
 
     // ---------- Assistente vocale ----------
 
     // Fa parlare l'app (sintesi vocale)
     function parla(testo) {
+      if (ANDROID) {
+        AndroidPromemoria.parla(testo);
+        return;
+      }
       if (!("speechSynthesis" in window)) return;
       const frase = new SpeechSynthesisUtterance(testo);
       frase.lang = "it-IT";
@@ -719,10 +753,59 @@
       if (riconoscimento) riconoscimento.stop();
     }
 
-    if (RiconoscimentoVoce) {
+    // Elabora sia la voce del browser sia quella riconosciuta da Android
+    function aggiungiDaVoce(aggiunta) {
+      if (aggiunta === "") return;
+      const risultato = interpretaPromemoria(aggiunta);
+
+      if (risultato.promemoria) {
+        if (risultato.testo === "") {
+          parla("Ok, ma dimmi anche cosa devo ricordarti. Prova a dire: ricordami domani alle nove di fare qualcosa.");
+          return;
+        }
+
+        const nuovaAttivita = {
+          id: Date.now(),
+          testo: risultato.testo,
+          fatta: false,
+          promemoria: risultato.promemoria,
+          notificato: false,
+        };
+        attivita.unshift(nuovaAttivita);
+        chiediPermessoNotifiche();
+        programmaNativo(nuovaAttivita);
+        salva();
+        mostra();
+        campoTesto.value = "";
+        parla("Perfetto! Ti ricorderò: " + risultato.testo + ", " + quandoParlato(risultato.promemoria));
+      } else {
+        document.getElementById("modulo").requestSubmit();
+        parla("Ho aggiunto: " + aggiunta);
+      }
+    }
+
+    // Funzioni chiamate dalla app Android dopo il riconoscimento vocale
+    function gestisciVoceAndroid(testo) {
+      campoTesto.value = testo;
+      fermaAscolto();
+      aggiungiDaVoce(testo.trim());
+    }
+
+    function annullaVoceAndroid() {
+      fermaAscolto();
+    }
+
+    if (ANDROID) {
+      bottoneMicrofono.onclick = () => {
+        inAscolto = true;
+        bottoneMicrofono.classList.add("in-ascolto");
+        campoTesto.value = "";
+        AndroidPromemoria.avviaVoce();
+      };
+    } else if (RiconoscimentoVoce) {
       riconoscimento = new RiconoscimentoVoce();
       riconoscimento.lang = "it-IT";
-      riconoscimento.interimResults = true; // mostra le parole mentre parli
+      riconoscimento.interimResults = true;
       riconoscimento.continuous = false;
 
       riconoscimento.onresult = (evento) => {
@@ -732,38 +815,9 @@
         }
         campoTesto.value = testo;
 
-        // Quando la frase è completa, aggiunge l'attività e conferma a voce
         if (evento.results[evento.results.length - 1].isFinal) {
           fermaAscolto();
-          const aggiunta = testo.trim();
-          if (aggiunta !== "") {
-            // Capisce se nella frase c'è un orario da ricordare
-            const risultato = interpretaPromemoria(aggiunta);
-
-            if (risultato.promemoria) {
-              if (risultato.testo === "") {
-                // Ha detto solo l'orario, senza dire cosa
-                parla("Ok, ma dimmi anche cosa devo ricordarti. Prova a dire: ricordami domani alle nove di fare qualcosa.");
-              } else {
-                attivita.unshift({
-                  id: Date.now(),
-                  testo: risultato.testo,
-                  fatta: false,
-                  promemoria: risultato.promemoria,
-                  notificato: false,
-                });
-                salva();
-                chiediPermessoNotifiche();
-                mostra();
-                campoTesto.value = ""; // pulisce la barra dopo l'inserimento
-                parla("Perfetto! Ti ricorderò: " + risultato.testo + ", " + quandoParlato(risultato.promemoria));
-              }
-            } else {
-              // Nessun orario: aggiunge una semplice attività
-              document.getElementById("modulo").requestSubmit();
-              parla("Ho aggiunto: " + aggiunta);
-            }
-          }
+          aggiungiDaVoce(testo.trim());
         }
       };
 
@@ -784,7 +838,6 @@
         }
       };
     } else {
-      // Il browser non supporta la voce: disattiva il pulsante
       bottoneMicrofono.disabled = true;
     }
 
@@ -802,6 +855,10 @@
 
     // Chiede (una volta sola) il permesso di inviare notifiche
     function chiediPermessoNotifiche() {
+      if (ANDROID) {
+        AndroidPromemoria.preparaNotifiche();
+        return;
+      }
       if ("Notification" in window && Notification.permission === "default") {
         Notification.requestPermission();
       }
@@ -894,16 +951,19 @@
           item.ultimoAvviso = adesso;
           cambiato = true;
 
-          // Notifica di sistema (col service worker, come vuole Android)
-          mandaNotifica("⏰ Ciao Paolo",
-            primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
+          // Nella versione web usa il service worker. Nella app Android
+          // la notifica arriva dalla sveglia di sistema, anche a telefono fermo.
+          if (!ANDROID) {
+            mandaNotifica("⏰ Ciao Paolo",
+              primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
+          }
           // Avviso visibile anche dentro l'app
           mostraAvvisoSchermo(primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
           // Voce e suono
           parla(primoAvviso
             ? "Ciao Paolo! Promemoria: " + item.testo
             : "Ciao Paolo! Te lo ricordo ancora: " + item.testo);
-          suonoAvviso();
+          if (!ANDROID) suonoAvviso();
         }
       });
 
@@ -915,17 +975,21 @@
 
     // Registra il service worker: l'app funziona anche senza internet
     // (funziona solo quando l'app è pubblicata online con https)
-    if ("serviceWorker" in navigator && location.protocol === "https:") {
+    if (!ANDROID && "serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
     // Pulsante di prova: controlla subito permesso, suono, voce e notifica
     document.getElementById("prova-notifica").onclick = () => {
       chiediPermessoNotifiche();
-      suonoAvviso();
+      if (ANDROID) {
+        AndroidPromemoria.provaAvviso();
+      } else {
+        suonoAvviso();
+        setTimeout(() => mandaNotifica("⏰ Ciao Paolo", "Prova di notifica: funziona!"), 1500);
+      }
       parla("Ciao Paolo! Questa è una prova di avviso.");
       mostraAvvisoSchermo("Prova di avviso: se leggi questo messaggio, funziona!");
-      setTimeout(() => mandaNotifica("⏰ Ciao Paolo", "Prova di notifica: funziona!"), 1500);
     };
 
     // ---------- Promemoria impostati con la voce ----------
