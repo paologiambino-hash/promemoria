@@ -21,8 +21,8 @@
       --grigio: #8a8a99;
       --sfondo: #f4f5fb;
       --bianco: #ffffff;
-      --tinta: #eef0ff;        /* etichette e sfondi delicati */
-      --richiamata: #fff5f5;   /* sfondo attività scaduta */
+      --tinta: #eef0ff;
+      --richiamata: #fff5f5;
       --ombra: 0 4px 16px rgba(40, 40, 80, 0.08);
     }
 
@@ -39,7 +39,6 @@
       flex-direction: column;
     }
 
-    /* ---------- Intestazione ---------- */
     header {
       background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%);
       color: #fff;
@@ -50,393 +49,182 @@
     }
 
     .testata { max-width: 520px; margin: 0 auto; }
-
-    .saluto {
-      font-size: 0.85rem;
-      opacity: 0.85;
-      margin-bottom: 4px;
+    .riga-testata { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+    .pulsante-menu {
+      width: 44px; height: 44px; flex-shrink: 0; border: none; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 1.8rem;
+      line-height: 1; cursor: pointer;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.6rem;
-      letter-spacing: 0.3px;
-    }
-
-    header p {
-      margin: 8px 0 0;
-      font-size: 0.9rem;
-      opacity: 0.9;
-    }
-
-    /* Barra di avanzamento delle attività completate */
+    .saluto { font-size: 0.85rem; opacity: 0.85; margin-bottom: 4px; }
+    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.3px; }
+    header p { margin: 8px 0 0; font-size: 0.9rem; opacity: 0.9; }
     .barra-progresso {
-      margin-top: 14px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
-      overflow: hidden;
+      margin-top: 14px; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25); overflow: hidden;
     }
+    #progresso { height: 100%; width: 0; border-radius: 999px; background: #fff; transition: width 0.4s ease; }
 
-    #progresso {
-      height: 100%;
-      width: 0;
-      border-radius: 999px;
-      background: #fff;
-      transition: width 0.4s ease;
-    }
-
-    /* ---------- Barra per aggiungere attività ---------- */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 0 16px 32px;
-    }
-
-    /* Barra di inserimento: carta separata, sotto l'intestazione */
+    main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 0 16px 32px; }
     form {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 14px 18px;
-      margin: 18px 0 24px;
-      padding: 14px;
-      background: var(--bianco);
-      border-radius: 20px;
-      box-shadow: var(--ombra);
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 14px 18px; margin: 18px 0 24px; padding: 14px;
+      background: var(--bianco); border-radius: 20px; box-shadow: var(--ombra);
     }
-
     input#nuova {
-      flex: 0 0 100%;
-      width: 100%;
-      min-width: 0;
-      padding: 12px 10px;
-      font-size: 1rem;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--testo);
-      outline: none;
+      flex: 0 0 100%; width: 100%; min-width: 0; padding: 12px 10px; font-size: 1rem;
+      border: none; border-radius: 12px; background: transparent; color: var(--testo); outline: none;
     }
-
     input#nuova::placeholder { color: var(--grigio); }
-
     button.aggiungi {
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-      border: none;
-      border-radius: 14px;
-      background: var(--viola);
-      color: #fff;
-      font-size: 1.5rem;
-      line-height: 1;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-      transition: transform 0.1s, background 0.15s;
+      width: 60px; height: 60px; flex-shrink: 0; border: none; border-radius: 14px;
+      background: var(--viola); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35); transition: transform 0.1s, background 0.15s;
     }
-
     button.aggiungi:active { transform: scale(0.92); background: var(--viola-scuro); }
-
     button.microfono {
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-      border: none;
-      border-radius: 14px;
-      background: var(--tinta);
-      font-size: 1.15rem;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
+      width: 60px; height: 60px; flex-shrink: 0; border: none; border-radius: 14px;
+      background: var(--tinta); font-size: 1.15rem; cursor: pointer; transition: background 0.15s, transform 0.1s;
     }
-
     button.microfono:active { transform: scale(0.92); }
-
     button.microfono:disabled { opacity: 0.4; cursor: default; }
-
-    button.microfono.in-ascolto {
-      background: #e05252;
-      animation: pulsa 1.2s infinite;
-    }
-
+    button.microfono.in-ascolto { background: #e05252; animation: pulsa 1.2s infinite; }
     @keyframes pulsa {
       0%, 100% { box-shadow: 0 0 0 0 rgba(224, 82, 82, 0.45); }
       50% { box-shadow: 0 0 0 10px rgba(224, 82, 82, 0); }
     }
 
-    /* ---------- Elenco delle attività ---------- */
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
+    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
     li {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      background: var(--bianco);
-      border-radius: 18px;
-      padding: 18px 16px;
-      box-shadow: var(--ombra);
-      border-left: 4px solid transparent;
-      animation: entra 0.25s ease;
+      display: flex; align-items: center; gap: 16px; background: var(--bianco);
+      border-radius: 18px; padding: 18px 16px; box-shadow: var(--ombra);
+      border-left: 4px solid transparent; animation: entra 0.25s ease;
     }
-
-    /* Attività con un orario: bordo viola a sinistra */
     li.con-orario { border-left-color: var(--viola); }
-
-    @keyframes entra {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Casella "fatto" */
+    @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .spunta {
-      width: 28px;
-      height: 28px;
-      flex-shrink: 0;
-      border: 2px solid #c9cbe0;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s;
+      width: 28px; height: 28px; flex-shrink: 0; border: 2px solid #c9cbe0; border-radius: 50%;
+      background: transparent; cursor: pointer; position: relative; transition: all 0.2s;
     }
-
     li.fatta { opacity: 0.6; }
-
-    li.fatta .spunta {
-      background: var(--verde);
-      border-color: var(--verde);
-    }
-
+    li.fatta .spunta { background: var(--verde); border-color: var(--verde); }
     li.fatta .spunta::after {
-      content: "✓";
-      color: #fff;
-      font-size: 16px;
-      position: absolute;
-      top: 50%;
-      left: 50%;
+      content: "✓"; color: #fff; font-size: 16px; position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -55%);
     }
-
-    li.fatta .testo {
-      text-decoration: line-through;
-      color: var(--grigio);
-    }
-
-    /* Testo dell'attività + data del promemoria, uno sotto l'altra */
-    .corpo {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px; /* un po' d'aria prima dei pulsanti */
-    }
-
+    li.fatta .testo { text-decoration: line-through; color: var(--grigio); }
+    .corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
     .testo { font-size: 1.05rem; line-height: 1.5; word-break: break-word; }
-
     button.elimina {
-      border: none;
-      background: transparent;
-      color: #c0c3d5;
-      font-size: 1.5rem;
-      cursor: pointer;
-      padding: 8px 10px;
-      min-width: 36px;
-      border-radius: 10px;
-      transition: color 0.15s;
+      border: none; background: transparent; color: #c0c3d5; font-size: 1.5rem; cursor: pointer;
+      padding: 8px 10px; min-width: 36px; border-radius: 10px; transition: color 0.15s;
     }
-
     button.elimina:hover { color: #e05252; }
-
-    /* ---------- Promemoria con orario ---------- */
     .scadenza {
-      align-self: flex-start;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--viola);
-      background: var(--tinta);
-      padding: 3px 9px;
-      border-radius: 999px;
-      line-height: 1.5;
+      align-self: flex-start; font-size: 0.72rem; font-weight: 600; color: var(--viola);
+      background: var(--tinta); padding: 3px 9px; border-radius: 999px; line-height: 1.5;
     }
-
     button.orologio {
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      border: none;
-      border-radius: 50%;
-      background: var(--tinta);
-      cursor: pointer;
-      font-size: 1rem;
-      opacity: 0.75;
+      flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 50%;
+      background: var(--tinta); cursor: pointer; font-size: 1rem; opacity: 0.75;
       transition: opacity 0.15s, transform 0.1s;
     }
-
     button.orologio:hover { opacity: 1; }
     button.orologio:active { transform: scale(0.9); }
-
     .selettore-ora { display: none; }
+    li.richiamata { background: var(--richiamata); border-left-color: #e05252; }
+    .vuoto { text-align: center; color: var(--grigio); padding: 48px 20px; font-size: 1rem; }
+    .vuoto::before { content: "🌴"; display: block; font-size: 2.6rem; margin-bottom: 12px; }
+    footer { text-align: center; color: #b0b3c5; font-size: 0.75rem; padding: 12px; }
 
-    /* Attività il cui promemoria è scattato (e non ancora fatta) */
-    li.richiamata {
-      background: var(--richiamata);
-      border-left-color: #e05252;
-    }
-
-    .vuoto {
-      text-align: center;
-      color: var(--grigio);
-      padding: 48px 20px;
-      font-size: 1rem;
-    }
-
-    .vuoto::before {
-      content: "🌴";
-      display: block;
-      font-size: 2.6rem;
-      margin-bottom: 12px;
-    }
-
-    footer {
-      text-align: center;
-      color: #b0b3c5;
-      font-size: 0.75rem;
-      padding: 12px;
-    }
-
-    /* ---------- Storico delle cose fatte ---------- */
-    #storico {
-      margin-top: 26px;
-      background: var(--bianco);
-      border-radius: 18px;
-      box-shadow: var(--ombra);
-      overflow: hidden;
-    }
-
+    #storico { margin-top: 26px; background: var(--bianco); border-radius: 18px; box-shadow: var(--ombra); overflow: hidden; }
     #storico summary {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      margin: 12px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--tinta);
-      font-weight: 600;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      text-align: center;
-      list-style: none;
+      display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer;
+      margin: 12px; padding: 14px 16px; border-radius: 14px; background: var(--tinta);
+      font-weight: 600; font-size: 0.95rem; line-height: 1.4; text-align: center; list-style: none;
     }
     #storico summary::-webkit-details-marker { display: none; }
     #storico summary::after { content: "▾"; font-size: 1.1rem; }
     #storico[open] summary::after { transform: rotate(180deg); }
-
     #storico-contenuto { padding: 0 18px 16px; }
-
-    .storico-vuoto {
-      margin: 4px 0 8px;
-      padding: 12px 0;
-      color: var(--grigio);
-      text-align: center;
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-
-    .data-storico {
-      font-size: 0.8rem;
-      color: var(--viola);
-      text-transform: capitalize;
-      margin: 14px 0 8px;
-    }
-
+    .storico-vuoto { margin: 4px 0 8px; padding: 12px 0; color: var(--grigio); text-align: center; font-size: 0.9rem; line-height: 1.5; }
+    .data-storico { font-size: 0.8rem; color: var(--viola); text-transform: capitalize; margin: 14px 0 8px; }
     .riga-storico {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--tinta);
-      font-size: 0.95rem;
-      color: var(--grigio);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--tinta); font-size: 0.95rem; color: var(--grigio);
     }
     .riga-storico:last-child { border-bottom: none; }
+    .riga-storico button { border: none; background: var(--tinta); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; flex-shrink: 0; }
 
-    .riga-storico button {
-      border: none;
-      background: var(--tinta);
-      border-radius: 50%;
-      width: 32px;
-      height: 32px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    /* Avviso a schermo quando scatta un promemoria */
     .toast-avviso {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 20px;
-      max-width: 480px;
-      margin: 0 auto;
-      background: var(--viola);
-      color: #fff;
-      padding: 16px 20px;
-      border-radius: 18px;
-      box-shadow: 0 10px 30px rgba(40, 40, 80, 0.35);
-      z-index: 50;
-      cursor: pointer;
-      animation: entra 0.25s ease;
+      position: fixed; left: 16px; right: 16px; bottom: 20px; max-width: 480px; margin: 0 auto;
+      background: var(--viola); color: #fff; padding: 16px 20px; border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(40, 40, 80, 0.35); z-index: 50; cursor: pointer; animation: entra 0.25s ease;
     }
-
     #prova-notifica {
-      background: var(--tinta);
-      color: var(--testo);
-      border: none;
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      margin-bottom: 6px;
+      background: var(--tinta); color: var(--testo); border: none; border-radius: 999px;
+      padding: 8px 16px; font-size: 0.85rem; cursor: pointer; margin-bottom: 6px;
     }
 
-    /* ---------- Tema scuro: segue le impostazioni del telefono ---------- */
+    .pannello-impostazioni {
+      position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+      padding: 20px 12px max(20px, env(safe-area-inset-bottom)); background: rgba(20, 20, 35, 0.55);
+    }
+    .pannello-impostazioni[hidden] { display: none; }
+    .scheda-impostazioni {
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px;
+      border-radius: 24px; background: var(--bianco); color: var(--testo); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+    }
+    .intestazione-impostazioni { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .intestazione-impostazioni h2 { margin: 0; font-size: 1.35rem; }
+    .chiudi-impostazioni {
+      width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--tinta);
+      color: var(--testo); font-size: 1.6rem; cursor: pointer;
+    }
+    .campo-impostazione { display: block; margin: 16px 0; font-weight: 600; }
+    .campo-impostazione > span { display: block; margin-bottom: 8px; }
+    .campo-impostazione input, .campo-impostazione select {
+      width: 100%; min-height: 48px; padding: 12px; border: 1px solid var(--tinta);
+      border-radius: 12px; background: var(--sfondo); color: var(--testo); font-size: 1rem;
+    }
+    .interruttore {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 0; border-bottom: 1px solid var(--tinta);
+    }
+    .interruttore input { width: 26px; height: 26px; accent-color: var(--viola); }
+    .pulsante-impostazioni {
+      width: 100%; min-height: 50px; margin-top: 14px; padding: 12px 16px; border: none;
+      border-radius: 14px; background: var(--tinta); color: var(--testo); font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .pulsante-impostazioni.principale { background: var(--viola); color: #fff; }
+    .nota-impostazioni { color: var(--grigio); font-size: 0.85rem; line-height: 1.5; }
+
     @media (prefers-color-scheme: dark) {
-      :root {
-        --testo: #e8e9f3;
-        --grigio: #9aa0b5;
-        --sfondo: #14151f;
-        --bianco: #22242f;
-        --tinta: #33354a;
-        --richiamata: #3a2428;
-        --ombra: 0 4px 16px rgba(0, 0, 0, 0.35);
+      :root:not(.tema-chiaro) {
+        --testo: #e8e9f3; --grigio: #9aa0b5; --sfondo: #14151f; --bianco: #22242f;
+        --tinta: #33354a; --richiamata: #3a2428; --ombra: 0 4px 16px rgba(0, 0, 0, 0.35);
       }
-
-      body { background: linear-gradient(180deg, #14151f 0%, #191a26 100%); }
-      .scadenza { color: #b7bcff; }
-      .spunta { border-color: #565b78; }
-      button.elimina { color: #6b7089; }
+      :root:not(.tema-chiaro) body { background: linear-gradient(180deg, #14151f 0%, #191a26 100%); }
+      :root:not(.tema-chiaro) .scadenza { color: #b7bcff; }
+      :root:not(.tema-chiaro) .spunta { border-color: #565b78; }
+      :root:not(.tema-chiaro) button.elimina { color: #6b7089; }
     }
+    html.tema-scuro {
+      --testo: #e8e9f3; --grigio: #9aa0b5; --sfondo: #14151f; --bianco: #22242f;
+      --tinta: #33354a; --richiamata: #3a2428; --ombra: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    html.tema-scuro body { background: linear-gradient(180deg, #14151f 0%, #191a26 100%); }
+    html.tema-scuro .scadenza { color: #b7bcff; }
+    html.tema-scuro .spunta { border-color: #565b78; }
+    html.tema-scuro button.elimina { color: #6b7089; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="testata">
-      <div class="saluto" id="saluto"></div>
+      <div class="riga-testata">
+        <div class="saluto" id="saluto"></div>
+        <button id="apri-impostazioni" class="pulsante-menu" type="button" aria-label="Apri impostazioni" aria-haspopup="dialog">⋮</button>
+      </div>
       <h1>Le mie cose da fare 📝</h1>
       <p id="contatore"></p>
       <div class="barra-progresso" aria-hidden="true"><div id="progresso"></div></div>
@@ -449,10 +237,8 @@
       <button class="microfono" id="microfono" type="button" aria-label="Aggiungi con la voce">🎤</button>
       <button class="aggiungi" type="submit" aria-label="Aggiungi">+</button>
     </form>
-
     <ul id="lista"></ul>
     <p id="vuoto" class="vuoto" hidden>Non hai nulla da fare. Goditela! 😎</p>
-
     <details id="storico">
       <summary>📜 Storico delle cose fatte</summary>
       <div id="storico-contenuto"></div>
@@ -464,51 +250,94 @@
     <div>Le attività sono salvate solo su questo dispositivo</div>
   </footer>
 
+  <div id="pannello-impostazioni" class="pannello-impostazioni" hidden role="dialog" aria-modal="true" aria-labelledby="titolo-impostazioni">
+    <div class="scheda-impostazioni">
+      <div class="intestazione-impostazioni">
+        <h2 id="titolo-impostazioni">⚙️ Impostazioni</h2>
+        <button id="chiudi-impostazioni" class="chiudi-impostazioni" type="button" aria-label="Chiudi impostazioni">×</button>
+      </div>
+      <label class="campo-impostazione">
+        <span>Il tuo nome</span>
+        <input id="impostazione-nome" type="text" maxlength="30" autocomplete="name" placeholder="Paolo">
+      </label>
+      <label class="campo-impostazione">
+        <span>Aspetto dell'app</span>
+        <select id="impostazione-tema">
+          <option value="automatico">Come il telefono</option>
+          <option value="chiaro">Chiaro</option>
+          <option value="scuro">Scuro</option>
+        </select>
+      </label>
+      <label class="campo-impostazione">
+        <span>Ripeti il promemoria ogni</span>
+        <select id="impostazione-ripetizione">
+          <option value="1">1 minuto</option>
+          <option value="5">5 minuti</option>
+          <option value="10">10 minuti</option>
+          <option value="15">15 minuti</option>
+        </select>
+      </label>
+      <label class="interruttore"><span>Suono dell'allarme</span><input id="impostazione-suono" type="checkbox"></label>
+      <label class="interruttore"><span>Vibrazione</span><input id="impostazione-vibrazione" type="checkbox"></label>
+      <label class="interruttore"><span>Conferme e avvisi parlati</span><input id="impostazione-voce" type="checkbox"></label>
+      <button id="autorizzazioni-android" class="pulsante-impostazioni" type="button" hidden>Gestisci autorizzazioni Android</button>
+      <button id="salva-impostazioni" class="pulsante-impostazioni principale" type="button">Salva impostazioni</button>
+      <p class="nota-impostazioni">Lo storico conserva automaticamente solo gli ultimi 7 giorni. Le attività e le impostazioni restano su questo dispositivo.</p>
+    </div>
+  </div>
+
   <script>
-    // L'elenco delle attività, salvato nella memoria del browser
     const CHIAVE = "promemoria-attivita";
+    const CHIAVE_IMPOSTAZIONI = "promemoria-impostazioni";
     const GIORNI_STORICO = 7;
     const ANDROID = typeof window.AndroidPromemoria !== "undefined";
-
+    const IMPOSTAZIONI_BASE = { nome: "Paolo", tema: "automatico", ripetizione: 1, suono: true, vibrazione: true, voce: true };
+    let impostazioni = caricaImpostazioni();
     let attivita = carica();
 
     function carica() {
+      try { return JSON.parse(localStorage.getItem(CHIAVE)) || []; } catch { return []; }
+    }
+
+    function caricaImpostazioni() {
       try {
-        return JSON.parse(localStorage.getItem(CHIAVE)) || [];
-      } catch {
-        return [];
+        const salvate = JSON.parse(localStorage.getItem(CHIAVE_IMPOSTAZIONI)) || {};
+        const risultato = Object.assign({}, IMPOSTAZIONI_BASE, salvate);
+        if (typeof risultato.nome !== "string" || !risultato.nome.trim()) risultato.nome = "Paolo";
+        risultato.nome = risultato.nome.trim().slice(0, 30);
+        if (!["automatico", "chiaro", "scuro"].includes(risultato.tema)) risultato.tema = "automatico";
+        if (![1, 5, 10, 15].includes(Number(risultato.ripetizione))) risultato.ripetizione = 1;
+        risultato.ripetizione = Number(risultato.ripetizione);
+        risultato.suono = risultato.suono !== false;
+        risultato.vibrazione = risultato.vibrazione !== false;
+        risultato.voce = risultato.voce !== false;
+        return risultato;
+      } catch { return Object.assign({}, IMPOSTAZIONI_BASE); }
+    }
+
+    function salva() { localStorage.setItem(CHIAVE, JSON.stringify(attivita)); }
+    function salutoNome() { return "Ciao " + impostazioni.nome.trim(); }
+    function applicaImpostazioni() {
+      document.documentElement.classList.toggle("tema-chiaro", impostazioni.tema === "chiaro");
+      document.documentElement.classList.toggle("tema-scuro", impostazioni.tema === "scuro");
+    }
+    function aggiornaImpostazioniNative() {
+      if (ANDROID && typeof AndroidPromemoria.aggiornaImpostazioni === "function") {
+        AndroidPromemoria.aggiornaImpostazioni(JSON.stringify(impostazioni));
       }
     }
-
-    function salva() {
-      localStorage.setItem(CHIAVE, JSON.stringify(attivita));
-    }
-
-    // Nella versione Android gli avvisi sono affidati alla sveglia di sistema:
-    // funzionano anche quando il telefono non sta usando l'app.
     function programmaNativo(item) {
       if (!ANDROID || !item || item.fatta || !item.promemoria) return;
       const quando = new Date(item.promemoria).getTime();
-      if (!Number.isNaN(quando)) {
-        AndroidPromemoria.programma(String(item.id), item.testo, quando);
-      }
+      if (!Number.isNaN(quando)) AndroidPromemoria.programma(String(item.id), item.testo, quando);
     }
+    function cancellaNativo(item) { if (ANDROID && item) AndroidPromemoria.cancella(String(item.id)); }
+    function sincronizzaNativo() { if (ANDROID) AndroidPromemoria.sincronizza(JSON.stringify(attivita)); }
 
-    function cancellaNativo(item) {
-      if (ANDROID && item) AndroidPromemoria.cancella(String(item.id));
-    }
-
-    function sincronizzaNativo() {
-      if (ANDROID) AndroidPromemoria.sincronizza(JSON.stringify(attivita));
-    }
-
-    // Conserva oggi e i sei giorni precedenti. Le cose ancora da fare
-    // non vengono mai eliminate, neppure se il loro orario è passato.
     function eliminaStoricoVecchio() {
       const limite = new Date();
       limite.setHours(0, 0, 0, 0);
       limite.setDate(limite.getDate() - GIORNI_STORICO + 1);
-
       const numeroPrecedente = attivita.length;
       attivita = attivita.filter((item) => {
         if (!item.fatta) return true;
@@ -516,79 +345,52 @@
         const completata = new Date(item.completataIl);
         return !Number.isNaN(completata.getTime()) && completata >= limite;
       });
-
       const cambiato = attivita.length !== numeroPrecedente;
       if (cambiato) salva();
       return cambiato;
     }
 
-    // Disegna l'elenco sullo schermo
     function mostra() {
       const lista = document.getElementById("lista");
       lista.innerHTML = "";
-
-      // Nell'elenco principale solo le cose ancora da fare;
-      // quelle completate vanno nello storico
       attivita.filter((a) => !a.fatta).forEach((item) => {
         const li = document.createElement("li");
         if (item.fatta) li.classList.add("fatta");
         if (item.notificato && !item.fatta) li.classList.add("richiamata");
         if (item.promemoria) li.classList.add("con-orario");
-
         const spunta = document.createElement("button");
         spunta.className = "spunta";
         spunta.setAttribute("aria-label", "Segna come fatta");
         spunta.onclick = () => {
           item.fatta = !item.fatta;
-          // Ricorda il giorno e l'ora in cui l'hai completata
-          if (item.fatta) {
-            item.completataIl = inLocale(new Date());
-            cancellaNativo(item);
-          } else {
-            delete item.completataIl;
-            programmaNativo(item);
-          }
-          salva();
-          mostra();
+          if (item.fatta) { item.completataIl = inLocale(new Date()); cancellaNativo(item); }
+          else { delete item.completataIl; programmaNativo(item); }
+          salva(); mostra();
         };
-
         const testo = document.createElement("span");
         testo.className = "testo";
         testo.textContent = item.testo;
-
-        // Pulsante per impostare data e ora del promemoria
         const orologio = document.createElement("button");
         orologio.className = "orologio";
         orologio.textContent = "⏰";
         orologio.setAttribute("aria-label", "Imposta promemoria");
-
         const selettore = document.createElement("input");
         selettore.type = "datetime-local";
         selettore.className = "selettore-ora";
         selettore.value = item.promemoria || "";
-
-        orologio.onclick = () => {
-          // Apre il calendario/orologio del telefono
-          try { selettore.showPicker(); } catch { selettore.click(); }
-        };
-
+        orologio.onclick = () => { try { selettore.showPicker(); } catch { selettore.click(); } };
         selettore.onchange = () => {
           item.promemoria = selettore.value || null;
           item.notificato = false;
           item.ultimoAvviso = 0;
           chiediPermessoNotifiche();
-          if (item.promemoria) programmaNativo(item);
-          else cancellaNativo(item);
-          salva();
-          mostra();
+          if (item.promemoria) programmaNativo(item); else cancellaNativo(item);
+          salva(); mostra();
         };
-
-        // Mostra la data/ora scelta accanto all'attività
         const scadenza = document.createElement("span");
         scadenza.className = "scadenza";
         scadenza.hidden = !item.promemoria;
         scadenza.textContent = item.promemoria ? format(item.promemoria) : "";
-
         const elimina = document.createElement("button");
         elimina.className = "elimina";
         elimina.textContent = "×";
@@ -596,44 +398,29 @@
         elimina.onclick = () => {
           cancellaNativo(item);
           attivita = attivita.filter((a) => a.id !== item.id);
-          salva();
-          mostra();
+          salva(); mostra();
         };
-
-        // Testo e data del promemoria, uno sotto l'altra
         const corpo = document.createElement("div");
         corpo.className = "corpo";
         corpo.append(testo, scadenza);
-
         li.append(spunta, corpo, orologio, selettore, elimina);
         lista.append(li);
       });
-
-      // Contatore e messaggio quando la lista è vuota
       const daFare = attivita.filter((a) => !a.fatta).length;
-      document.getElementById("contatore").textContent =
-        daFare === 0 ? "Tutto fatto, bravissimo!" :
-        daFare === 1 ? "1 cosa da fare" : `${daFare} cose da fare`;
-
+      document.getElementById("contatore").textContent = daFare === 0 ? "Tutto fatto, bravissimo!" : daFare === 1 ? "1 cosa da fare" : `${daFare} cose da fare`;
       document.getElementById("vuoto").hidden = daFare > 0;
-
-      // Barra di avanzamento: percentuale di cose completate
       const fatte = attivita.length - daFare;
       const percentuale = attivita.length ? Math.round((fatte / attivita.length) * 100) : 0;
       document.getElementById("progresso").style.width = percentuale + "%";
-
       mostraStorico();
     }
 
-    // ---------- Storico delle cose fatte, raggruppate per giorno ----------
     function mostraStorico() {
       const blocco = document.getElementById("storico");
       const contenuto = document.getElementById("storico-contenuto");
       const fatte = attivita.filter((a) => a.fatta);
-
       blocco.querySelector("summary").textContent = `📜 Storico · ultimi 7 giorni (${fatte.length})`;
       contenuto.innerHTML = "";
-
       if (fatte.length === 0) {
         const messaggio = document.createElement("p");
         messaggio.className = "storico-vuoto";
@@ -641,31 +428,22 @@
         contenuto.append(messaggio);
         return;
       }
-
-      // Raggruppa per giorno di completamento
       const gruppi = {};
       fatte.forEach((item) => {
         const chiave = item.completataIl.slice(0, 10);
         (gruppi[chiave] = gruppi[chiave] || []).push(item);
       });
-
-      // Prima i giorni più recenti
       const giorni = Object.keys(gruppi).sort().reverse();
-
       giorni.forEach((giorno) => {
         const titolo = document.createElement("h3");
         titolo.className = "data-storico";
         titolo.textContent = nomeGiorno(giorno);
         contenuto.append(titolo);
-
         gruppi[giorno].forEach((item) => {
           const riga = document.createElement("div");
           riga.className = "riga-storico";
-
           const testo = document.createElement("span");
           testo.textContent = "✅ " + item.testo;
-
-          // Tasto per riportare l'attività tra le cose da fare
           const ripristina = document.createElement("button");
           ripristina.textContent = "↩";
           ripristina.title = "Riporta tra le cose da fare";
@@ -674,108 +452,123 @@
             item.fatta = false;
             delete item.completataIl;
             programmaNativo(item);
-            salva();
-            mostra();
+            salva(); mostra();
           };
-
           riga.append(testo, ripristina);
           contenuto.append(riga);
         });
       });
     }
 
-    // Nome del giorno: "Oggi", "Ieri", oppure "martedì 23 dicembre 2025"
     function nomeGiorno(chiave) {
       const oggi = inLocale(new Date()).slice(0, 10);
       const ieri = inLocale(new Date(Date.now() - 86400000)).slice(0, 10);
       if (chiave === oggi) return "Oggi";
       if (chiave === ieri) return "Ieri";
-      return new Date(chiave + "T12:00").toLocaleDateString("it-IT", {
-        weekday: "long", day: "numeric", month: "long", year: "numeric",
-      });
+      return new Date(chiave + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     }
 
-    // Aggiunge una nuova attività quando premi "+" o Invio
     document.getElementById("modulo").onsubmit = (evento) => {
       evento.preventDefault();
       const campo = document.getElementById("nuova");
       const testo = campo.value.trim();
       if (testo === "") return;
-
       attivita.unshift({ id: Date.now(), testo, fatta: false });
       campo.value = "";
-      salva();
-      mostra();
-      campo.focus();
+      salva(); mostra(); campo.focus();
     };
 
-    // Saluto che cambia a seconda dell'ora
-    const oraDelGiorno = new Date().getHours();
-    document.getElementById("saluto").textContent =
-      oraDelGiorno >= 5 && oraDelGiorno < 12 ? "Buongiorno ☀️" :
-      oraDelGiorno >= 12 && oraDelGiorno < 18 ? "Buon pomeriggio 🌤️" :
-      oraDelGiorno >= 18 && oraDelGiorno < 23 ? "Buonasera 🌙" : "Buonanotte 😴";
+    function aggiornaSaluto() {
+      const ora = new Date().getHours();
+      const nome = impostazioni.nome.trim();
+      document.getElementById("saluto").textContent =
+        ora >= 5 && ora < 12 ? "Buongiorno, " + nome + " ☀️" :
+        ora >= 12 && ora < 18 ? "Buon pomeriggio, " + nome + " 🌤️" :
+        ora >= 18 && ora < 23 ? "Buonasera, " + nome + " 🌙" : "Buonanotte, " + nome + " 😴";
+    }
 
+    applicaImpostazioni();
+    aggiornaSaluto();
     eliminaStoricoVecchio();
-    if (ANDROID) chiediPermessoNotifiche();
+    if (ANDROID) { aggiornaImpostazioniNative(); chiediPermessoNotifiche(); }
     sincronizzaNativo();
     mostra();
 
-    // ---------- Assistente vocale ----------
+    const pannelloImpostazioni = document.getElementById("pannello-impostazioni");
+    function apriImpostazioni() {
+      document.getElementById("impostazione-nome").value = impostazioni.nome;
+      document.getElementById("impostazione-tema").value = impostazioni.tema;
+      document.getElementById("impostazione-ripetizione").value = String(impostazioni.ripetizione);
+      document.getElementById("impostazione-suono").checked = impostazioni.suono !== false;
+      document.getElementById("impostazione-vibrazione").checked = impostazioni.vibrazione !== false;
+      document.getElementById("impostazione-voce").checked = impostazioni.voce !== false;
+      document.getElementById("autorizzazioni-android").hidden = !ANDROID;
+      pannelloImpostazioni.hidden = false;
+      document.body.style.overflow = "hidden";
+      document.getElementById("impostazione-nome").focus();
+    }
+    function chiudiImpostazioni() {
+      pannelloImpostazioni.hidden = true;
+      document.body.style.overflow = "";
+      document.getElementById("apri-impostazioni").focus();
+    }
+    document.getElementById("apri-impostazioni").onclick = apriImpostazioni;
+    document.getElementById("chiudi-impostazioni").onclick = chiudiImpostazioni;
+    pannelloImpostazioni.onclick = (evento) => { if (evento.target === pannelloImpostazioni) chiudiImpostazioni(); };
+    document.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape" && !pannelloImpostazioni.hidden) chiudiImpostazioni();
+    });
+    document.getElementById("salva-impostazioni").onclick = () => {
+      impostazioni = {
+        nome: document.getElementById("impostazione-nome").value.trim() || "Paolo",
+        tema: document.getElementById("impostazione-tema").value,
+        ripetizione: Number(document.getElementById("impostazione-ripetizione").value),
+        suono: document.getElementById("impostazione-suono").checked,
+        vibrazione: document.getElementById("impostazione-vibrazione").checked,
+        voce: document.getElementById("impostazione-voce").checked,
+      };
+      localStorage.setItem(CHIAVE_IMPOSTAZIONI, JSON.stringify(impostazioni));
+      applicaImpostazioni(); aggiornaSaluto(); aggiornaImpostazioniNative(); chiudiImpostazioni();
+    };
+    document.getElementById("autorizzazioni-android").onclick = () => {
+      if (ANDROID && typeof AndroidPromemoria.apriImpostazioniSistema === "function") AndroidPromemoria.apriImpostazioniSistema();
+    };
 
-    // Fa parlare l'app (sintesi vocale)
     function parla(testo) {
-      if (ANDROID) {
-        AndroidPromemoria.parla(testo);
-        return;
-      }
+      if (!impostazioni.voce) return;
+      if (ANDROID) { AndroidPromemoria.parla(testo); return; }
       if (!("speechSynthesis" in window)) return;
       const frase = new SpeechSynthesisUtterance(testo);
       frase.lang = "it-IT";
       frase.rate = 1.05;
-      // Se c'è una voce italiana installata, la usa
       const voce = speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith("it"));
       if (voce) frase.voice = voce;
       speechSynthesis.speak(frase);
     }
 
-    // Riconoscimento della voce (detto dal microfono)
     const RiconoscimentoVoce = window.SpeechRecognition || window.webkitSpeechRecognition;
     let riconoscimento = null;
     let inAscolto = false;
-
     const bottoneMicrofono = document.getElementById("microfono");
     const campoTesto = document.getElementById("nuova");
-
     function fermaAscolto() {
       inAscolto = false;
       bottoneMicrofono.classList.remove("in-ascolto");
       if (riconoscimento) riconoscimento.stop();
     }
-
-    // Elabora sia la voce del browser sia quella riconosciuta da Android
     function aggiungiDaVoce(aggiunta) {
       if (aggiunta === "") return;
       const risultato = interpretaPromemoria(aggiunta);
-
       if (risultato.promemoria) {
         if (risultato.testo === "") {
           parla("Ok, ma dimmi anche cosa devo ricordarti. Prova a dire: ricordami domani alle nove di fare qualcosa.");
           return;
         }
-
-        const nuovaAttivita = {
-          id: Date.now(),
-          testo: risultato.testo,
-          fatta: false,
-          promemoria: risultato.promemoria,
-          notificato: false,
-        };
+        const nuovaAttivita = { id: Date.now(), testo: risultato.testo, fatta: false, promemoria: risultato.promemoria, notificato: false };
         attivita.unshift(nuovaAttivita);
         chiediPermessoNotifiche();
         programmaNativo(nuovaAttivita);
-        salva();
-        mostra();
+        salva(); mostra();
         campoTesto.value = "";
         parla("Perfetto! Ti ricorderò: " + risultato.testo + ", " + quandoParlato(risultato.promemoria));
       } else {
@@ -783,17 +576,8 @@
         parla("Ho aggiunto: " + aggiunta);
       }
     }
-
-    // Funzioni chiamate dalla app Android dopo il riconoscimento vocale
-    function gestisciVoceAndroid(testo) {
-      campoTesto.value = testo;
-      fermaAscolto();
-      aggiungiDaVoce(testo.trim());
-    }
-
-    function annullaVoceAndroid() {
-      fermaAscolto();
-    }
+    function gestisciVoceAndroid(testo) { campoTesto.value = testo; fermaAscolto(); aggiungiDaVoce(testo.trim()); }
+    function annullaVoceAndroid() { fermaAscolto(); }
 
     if (ANDROID) {
       bottoneMicrofono.onclick = () => {
@@ -807,78 +591,41 @@
       riconoscimento.lang = "it-IT";
       riconoscimento.interimResults = true;
       riconoscimento.continuous = false;
-
       riconoscimento.onresult = (evento) => {
         let testo = "";
-        for (let i = evento.resultIndex; i < evento.results.length; i++) {
-          testo += evento.results[i][0].transcript;
-        }
+        for (let i = evento.resultIndex; i < evento.results.length; i++) testo += evento.results[i][0].transcript;
         campoTesto.value = testo;
-
-        if (evento.results[evento.results.length - 1].isFinal) {
-          fermaAscolto();
-          aggiungiDaVoce(testo.trim());
-        }
+        if (evento.results[evento.results.length - 1].isFinal) { fermaAscolto(); aggiungiDaVoce(testo.trim()); }
       };
-
       riconoscimento.onerror = fermaAscolto;
-      riconoscimento.onend = () => {
-        inAscolto = false;
-        bottoneMicrofono.classList.remove("in-ascolto");
-      };
-
+      riconoscimento.onend = () => { inAscolto = false; bottoneMicrofono.classList.remove("in-ascolto"); };
       bottoneMicrofono.onclick = () => {
-        if (inAscolto) {
-          fermaAscolto();
-        } else {
-          inAscolto = true;
-          bottoneMicrofono.classList.add("in-ascolto");
-          campoTesto.value = "";
-          riconoscimento.start();
-        }
+        if (inAscolto) fermaAscolto();
+        else { inAscolto = true; bottoneMicrofono.classList.add("in-ascolto"); campoTesto.value = ""; riconoscimento.start(); }
       };
-    } else {
-      bottoneMicrofono.disabled = true;
-    }
+    } else bottoneMicrofono.disabled = true;
 
-    // ---------- Promemoria automatici all'orario scelto ----------
-
-    // Data e ora in formato leggibile, es. "dom 25 dic, 09:30"
     function format(iso) {
       const d = new Date(iso);
       if (isNaN(d)) return "";
-      return d.toLocaleString("it-IT", {
-        weekday: "short", day: "numeric", month: "short",
-        hour: "2-digit", minute: "2-digit",
-      });
+      return d.toLocaleString("it-IT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     }
-
-    // Chiede (una volta sola) il permesso di inviare notifiche
     function chiediPermessoNotifiche() {
-      if (ANDROID) {
-        AndroidPromemoria.preparaNotifiche();
-        return;
-      }
-      if ("Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission();
-      }
+      if (ANDROID) { AndroidPromemoria.preparaNotifiche(); return; }
+      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
     }
-
-    // Allarme sonoro: bip alternati, generati dal browser (nessun file audio)
     function suonoAvviso() {
-      // Vibrazione del telefono, se supportata
-      try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch {}
-
+      try { if (impostazioni.vibrazione && navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch {}
+      if (!impostazioni.suono) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        ctx.resume(); // alcuni telefoni partono in "pausa"
-        // Tre coppie di bip: acuto-grave, ripetute
+        ctx.resume();
         const sequenza = [880, 660, 880, 660, 880, 660];
         sequenza.forEach((freq, i) => {
           const inizio = ctx.currentTime + i * 0.28;
           const nota = ctx.createOscillator();
           const vol = ctx.createGain();
-          nota.type = "square"; // suono più deciso, tipo sveglia
+          nota.type = "square";
           nota.frequency.value = freq;
           vol.gain.setValueAtTime(0.0001, inizio);
           vol.gain.exponentialRampToValueAtTime(0.25, inizio + 0.02);
@@ -890,138 +637,82 @@
         });
       } catch {}
     }
-
-    // Manda una notifica di sistema.
-    // Su Android Chrome le notifiche devono passare dal service worker;
-    // sul computer funziona anche la via diretta. Proviamo entrambe.
     async function mandaNotifica(titolo, corpo) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
         if ("serviceWorker" in navigator) {
-          const reg = await Promise.race([
-            navigator.serviceWorker.ready,
-            new Promise((_, rifiuta) => setTimeout(rifiuta, 3000)),
-          ]);
+          const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rifiuta) => setTimeout(rifiuta, 3000))]);
           await reg.showNotification(titolo, {
-            body: corpo,
-            icon: "icona.svg",
-            vibrate: [400, 150, 400, 150, 400],
-            tag: "promemoria-avviso",
-            renotify: true, // vibra/suona anche se la notifica precedente c'è ancora
+            body: corpo, icon: "icona.svg",
+            vibrate: impostazioni.vibrazione ? [400, 150, 400, 150, 400] : [],
+            silent: !impostazioni.suono, tag: "promemoria-avviso", renotify: true,
           });
           return;
         }
       } catch {}
-      try { new Notification(titolo, { body: corpo }); } catch {}
+      try { new Notification(titolo, { body: corpo, silent: !impostazioni.suono }); } catch {}
     }
-
-    // Avviso visibile dentro l'app: funziona sempre, anche senza permesso notifiche
     function mostraAvvisoSchermo(testo) {
       const vecchio = document.querySelector(".toast-avviso");
       if (vecchio) vecchio.remove();
-
       const avviso = document.createElement("div");
       avviso.className = "toast-avviso";
-      avviso.innerHTML = "<strong>⏰ Ciao Paolo</strong><br>";
-      avviso.append(document.createTextNode(testo));
+      const titolo = document.createElement("strong");
+      titolo.textContent = "⏰ " + salutoNome();
+      avviso.append(titolo, document.createElement("br"), document.createTextNode(testo));
       avviso.onclick = () => avviso.remove();
       document.body.append(avviso);
-      setTimeout(() => avviso.remove(), 20000); // sparisce dopo 20 secondi
+      setTimeout(() => avviso.remove(), 20000);
     }
-
-    // Controlla ogni 20 secondi se c'è un promemoria da far scattare.
-    // Una volta scattato, si RIPETE ogni minuto finché non spunti l'attività.
-    const RIPETI_OGNI = 60000; // 1 minuto
-
     function controllaPromemoria() {
       const storicoCambiato = eliminaStoricoVecchio();
       const adesso = Date.now();
       let cambiato = false;
-
       attivita.forEach((item) => {
         if (!item.promemoria || item.fatta) return;
-        if (new Date(item.promemoria).getTime() > adesso) return; // non ancora l'ora
-
+        if (new Date(item.promemoria).getTime() > adesso) return;
         const primoAvviso = !item.notificato;
         const ultimo = item.ultimoAvviso || 0;
-
-        // Primo avviso, oppure ripetizione dopo un minuto
-        if (primoAvviso || adesso - ultimo >= RIPETI_OGNI) {
+        if (primoAvviso || adesso - ultimo >= impostazioni.ripetizione * 60000) {
           item.notificato = true;
           item.ultimoAvviso = adesso;
           cambiato = true;
-
-          // Nella versione web usa il service worker. Nella app Android
-          // la notifica arriva dalla sveglia di sistema, anche a telefono fermo.
-          if (!ANDROID) {
-            mandaNotifica("⏰ Ciao Paolo",
-              primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
-          }
-          // Avviso visibile anche dentro l'app
+          if (!ANDROID) mandaNotifica("⏰ " + salutoNome(), primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
           mostraAvvisoSchermo(primoAvviso ? item.testo : item.testo + " — te lo ricordo ancora");
-          // Voce e suono
-          parla(primoAvviso
-            ? "Ciao Paolo! Promemoria: " + item.testo
-            : "Ciao Paolo! Te lo ricordo ancora: " + item.testo);
+          parla(primoAvviso ? salutoNome() + "! Promemoria: " + item.testo : salutoNome() + "! Te lo ricordo ancora: " + item.testo);
           if (!ANDROID) suonoAvviso();
         }
       });
-
       if (cambiato || storicoCambiato) { salva(); mostra(); }
     }
-
-    setInterval(controllaPromemoria, 20000); // controlla ogni 20 secondi
+    setInterval(controllaPromemoria, 20000);
     controllaPromemoria();
-
-    // Registra il service worker: l'app funziona anche senza internet
-    // (funziona solo quando l'app è pubblicata online con https)
-    if (!ANDROID && "serviceWorker" in navigator && location.protocol === "https:") {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-
-    // Pulsante di prova: controlla subito permesso, suono, voce e notifica
+    if (!ANDROID && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
     document.getElementById("prova-notifica").onclick = () => {
       chiediPermessoNotifiche();
-      if (ANDROID) {
-        AndroidPromemoria.provaAvviso();
-      } else {
+      if (ANDROID) AndroidPromemoria.provaAvviso();
+      else {
         suonoAvviso();
-        setTimeout(() => mandaNotifica("⏰ Ciao Paolo", "Prova di notifica: funziona!"), 1500);
+        setTimeout(() => mandaNotifica("⏰ " + salutoNome(), "Prova di notifica: funziona!"), 1500);
       }
-      parla("Ciao Paolo! Questa è una prova di avviso.");
+      parla(salutoNome() + "! Questa è una prova di avviso.");
       mostraAvvisoSchermo("Prova di avviso: se leggi questo messaggio, funziona!");
     };
 
-    // ---------- Promemoria impostati con la voce ----------
-
-    // Data in formato "2026-12-24T09:30" (quello usato dal campo data/ora)
     function inLocale(d) {
       const pad = (n) => String(n).padStart(2, "0");
-      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
-      "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
     }
-
-    // Data "parlabile", es. "lunedì, 09:30"
     function quandoParlato(iso) {
-      return new Date(iso).toLocaleString("it-IT", {
-        weekday: "long", hour: "2-digit", minute: "2-digit",
-      });
+      return new Date(iso).toLocaleString("it-IT", { weekday: "long", hour: "2-digit", minute: "2-digit" });
     }
-
-    // Cerca in una frase parlata un orario ("domani alle 9", "tra 10 minuti"...)
-    // e restituisce { testo: attività ripulita, promemoria: data e ora }
     function interpretaPromemoria(frase) {
       const minuscolo = frase.toLowerCase();
       let testo = frase.trim();
-
       const giorni = { domenica: 0, lunedi: 1, martedi: 2, mercoledi: 3, giovedi: 4, venerdi: 5, sabato: 6 };
-      const numeri = { "un'": 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5,
-                      sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12 };
-
-      const daRimuovere = []; // pezzi di frase da togliere (orario, giorni...)
+      const numeri = { "un'": 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12 };
+      const daRimuovere = [];
       let data = null;
-
-      // --- "tra 10 minuti", "tra un'ora", "tra mezz'ora" ---
       const mTra = minuscolo.match(/tra\s+([\w'’]+)\s+(minut[oi]|or[ae])/);
       if (mTra) {
         const parola = mTra[1].replace("’", "'");
@@ -1033,16 +724,11 @@
           daRimuovere.push({ inizio: mTra.index, fine: mTra.index + mTra[0].length });
         }
       }
-
       if (!data) {
         let ora = null;
         let minuti = 0;
-
-        // --- "alle 9", "alle 9:30", "alle 9 e mezza" ---
         const mOra = minuscolo.match(/alle\s+(\d{1,2})(?:[:.](\d{2}))?(\s+e\s+mezza)?/);
-        // --- "alle nove", "a mezzogiorno"... ---
         const mOraParola = mOra ? null : minuscolo.match(/alle\s+([\w'’]+)/);
-
         if (mOra) {
           ora = parseInt(mOra[1], 10);
           minuti = mOra[2] ? parseInt(mOra[2], 10) : 0;
@@ -1055,60 +741,42 @@
           else if (numeri[parola] !== undefined) ora = numeri[parola];
           if (ora !== null) daRimuovere.push({ inizio: mOraParola.index, fine: mOraParola.index + mOraParola[0].length });
         }
-
-        // --- Giorno: "domani", "dopodomani", "stasera", "lunedì"... ---
         const mGiorno = minuscolo.match(/dopodomani|domani|oggi|stasera|domenica|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato/);
         let giorno = null;
         if (mGiorno) {
-          giorno = mGiorno[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // via gli accenti
+          giorno = mGiorno[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "");
           daRimuovere.push({ inizio: mGiorno.index, fine: mGiorno.index + mGiorno[0].length });
         }
-
-        // --- "di sera", "del pomeriggio", "di mattina" ---
         const eSera = /di\s+sera|di\s+notte|del\s+pomeriggio/.test(minuscolo);
         minuscolo.replace(/di\s+mattina|del\s+mattino|di\s+sera|di\s+notte|del\s+pomeriggio|di\s+pomeriggio/g,
           (m, i) => { daRimuovere.push({ inizio: i, fine: i + m.length }); return m; });
-
         if (ora !== null || giorno) {
           const d = new Date();
           d.setSeconds(0, 0);
-
           if (giorno === "domani") d.setDate(d.getDate() + 1);
           else if (giorno === "dopodomani") d.setDate(d.getDate() + 2);
           else if (giorno && giorni[giorno] !== undefined) {
-            // Prossima occorrenza di quel giorno della settimana
             let diff = (giorni[giorno] - d.getDay() + 7) % 7;
             if (diff === 0 && (ora === null || ora <= d.getHours())) diff = 7;
             d.setDate(d.getDate() + diff);
           }
-
-          if (ora === null) {
-            d.setHours(giorno === "stasera" ? 20 : 9, 0); // ora predefinita se ha detto solo il giorno
-          } else {
+          if (ora === null) d.setHours(giorno === "stasera" ? 20 : 9, 0);
+          else {
             let h = ora;
-            if ((eSera || giorno === "stasera") && h < 12) h += 12; // "alle 9 di sera" = 21:00
+            if ((eSera || giorno === "stasera") && h < 12) h += 12;
             d.setHours(h, minuti);
           }
-
-          if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); // orario già passato -> domani
+          if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
           data = inLocale(d);
         }
       }
-
-      // Toglie dalla frase i pezzi di orario (dal fondo, per non sbagliare le posizioni)
       daRimuovere.sort((a, b) => b.inizio - a.inizio);
-      daRimuovere.forEach((pezzo) => {
-        testo = testo.slice(0, pezzo.inizio) + testo.slice(pezzo.fine);
-      });
-
-      // Toglie "ricordami..." e le preposizioni iniziali superflue
+      daRimuovere.forEach((pezzo) => { testo = testo.slice(0, pezzo.inizio) + testo.slice(pezzo.fine); });
       testo = testo.replace(/^\s*(ricordami|ricordamelo|ricordati|ricordare di|promemoria)\s*[,:]?\s*/i, "");
       testo = testo.replace(/^\s*(di|del|della|dei|delle|che|a|da|per)\s+/i, "");
       testo = testo.replace(/[.,;!?]+$/g, "").trim();
-
       return { testo: testo, promemoria: data };
     }
   </script>
-
 </body>
 </html>
