@@ -13,6 +13,10 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 final class NotificationHelper {
     private NotificationHelper() {}
 
@@ -57,6 +61,10 @@ final class NotificationHelper {
     }
 
     static void mostra(Context context, String id, String testo, boolean ripetizione) {
+        mostra(context, id, testo, ripetizione, 0L);
+    }
+
+    static void mostra(Context context, String id, String testo, boolean ripetizione, long quando) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -78,12 +86,18 @@ final class NotificationHelper {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        String corpo = ripetizione ? testo + "\nTe lo ricordo ancora." : testo;
+        StringBuilder corpo = new StringBuilder(testo);
+        if (quando > 0) {
+            SimpleDateFormat formato = new SimpleDateFormat("EEEE d MMMM yyyy 'alle' HH:mm", Locale.ITALIAN);
+            corpo.append("\nScadenza: ").append(formato.format(new Date(quando)));
+        }
+        if (ripetizione) corpo.append("\nTe lo ricordo ancora.");
+
         Notification notifica = new Notification.Builder(context, canale)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("Ciao " + Impostazioni.nome(context))
-                .setContentText(corpo)
-                .setStyle(new Notification.BigTextStyle().bigText(corpo))
+                .setContentText(corpo.toString())
+                .setStyle(new Notification.BigTextStyle().bigText(corpo.toString()))
                 .setContentIntent(contenuto)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)

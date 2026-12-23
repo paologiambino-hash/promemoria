@@ -30,7 +30,8 @@ public class PromemoriaReceiver extends BroadcastReceiver {
                 context,
                 id,
                 promemoria.optString("testo", "Promemoria"),
-                intent.getBooleanExtra("ripetizione", false)
+                intent.getBooleanExtra("ripetizione", false),
+                promemoria.optLong("quando")
         );
         AlarmScheduler.programma(
                 context,
