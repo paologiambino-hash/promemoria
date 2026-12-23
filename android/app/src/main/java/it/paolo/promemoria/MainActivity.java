@@ -38,7 +38,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        NotificationHelper.creaCanale(this);
 
         webView = new WebView(this);
         WebSettings impostazioni = webView.getSettings();
@@ -94,6 +93,17 @@ public class MainActivity extends Activity {
         richiediAllarmiPrecisi();
     }
 
+    private void apriImpostazioniSistema() {
+        try {
+            startActivity(new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())
+            ));
+        } catch (ActivityNotFoundException eccezione) {
+            startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
+    }
+
     private void avviaRiconoscimentoVocale() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -119,6 +129,7 @@ public class MainActivity extends Activity {
     }
 
     private void pronuncia(String testo) {
+        if (!Impostazioni.voce(this)) return;
         runOnUiThread(() -> {
             if (sintesiPronta && sintesi != null) {
                 sintesi.speak(testo, TextToSpeech.QUEUE_FLUSH, null, "promemoria-voce");
@@ -184,6 +195,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void sincronizza(String attivitaJson) {
             PromemoriaStore.sincronizza(getApplicationContext(), attivitaJson);
+        }
+
+        @JavascriptInterface
+        public void aggiornaImpostazioni(String json) {
+            Impostazioni.aggiorna(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public void apriImpostazioniSistema() {
+            runOnUiThread(MainActivity.this::apriImpostazioniSistema);
         }
 
         @JavascriptInterface

@@ -14,32 +14,46 @@ import android.net.Uri;
 import android.os.Build;
 
 final class NotificationHelper {
-    private static final String CANALE = "promemoria_allarmi";
-
     private NotificationHelper() {}
 
-    static void creaCanale(Context context) {
+    private static String idCanale(boolean suono, boolean vibrazione) {
+        return "promemoria_allarmi_" + (suono ? "suono" : "silenzioso")
+                + "_" + (vibrazione ? "vibrazione" : "senza_vibrazione");
+    }
+
+    /** Android non permette di cambiare suono e vibrazione di un canale già creato. */
+    private static String creaCanale(Context context, boolean suono, boolean vibrazione) {
+        String id = idCanale(suono, vibrazione);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        if (manager == null || manager.getNotificationChannel(CANALE) != null) return;
+        if (manager == null || manager.getNotificationChannel(id) != null) return id;
 
         NotificationChannel canale = new NotificationChannel(
-                CANALE,
+                id,
                 "Promemoria e sveglie",
                 NotificationManager.IMPORTANCE_HIGH
         );
-        canale.setDescription("Avvisi sonori delle cose da fare");
-        canale.enableVibration(true);
-        canale.setVibrationPattern(new long[]{0, 400, 150, 400, 150, 400});
+        canale.setDescription("Avvisi delle cose da fare");
+        canale.enableVibration(vibrazione);
+        if (vibrazione) {
+            canale.setVibrationPattern(new long[]{0, 400, 150, 400, 150, 400});
+        }
         canale.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
 
-        Uri suono = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        if (suono == null) suono = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        AudioAttributes attributi = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-        canale.setSound(suono, attributi);
+        if (suono) {
+            Uri suonoAllarme = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (suonoAllarme == null) {
+                suonoAllarme = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            }
+            AudioAttributes attributi = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            canale.setSound(suonoAllarme, attributi);
+        } else {
+            canale.setSound(null, null);
+        }
         manager.createNotificationChannel(canale);
+        return id;
     }
 
     static void mostra(Context context, String id, String testo, boolean ripetizione) {
@@ -49,7 +63,11 @@ final class NotificationHelper {
             return;
         }
 
-        creaCanale(context);
+        String canale = creaCanale(
+                context,
+                Impostazioni.suono(context),
+                Impostazioni.vibrazione(context)
+        );
         Intent apertura = new Intent(context, MainActivity.class)
                 .setData(Uri.parse("promemoria://apri/" + id))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -61,9 +79,9 @@ final class NotificationHelper {
         );
 
         String corpo = ripetizione ? testo + "\nTe lo ricordo ancora." : testo;
-        Notification notifica = new Notification.Builder(context, CANALE)
+        Notification notifica = new Notification.Builder(context, canale)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("Ciao Paolo")
+                .setContentTitle("Ciao " + Impostazioni.nome(context))
                 .setContentText(corpo)
                 .setStyle(new Notification.BigTextStyle().bigText(corpo))
                 .setContentIntent(contenuto)

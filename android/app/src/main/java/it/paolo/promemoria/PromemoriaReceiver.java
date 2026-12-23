@@ -8,8 +8,6 @@ import org.json.JSONObject;
 
 /** Riceve la sveglia anche quando l'app è chiusa e prepara la ripetizione successiva. */
 public class PromemoriaReceiver extends BroadcastReceiver {
-    private static final long RIPETI_DOPO = 60000L;
-
     @Override
     public void onReceive(Context context, Intent intent) {
         String azione = intent.getAction();
@@ -37,7 +35,7 @@ public class PromemoriaReceiver extends BroadcastReceiver {
         AlarmScheduler.programma(
                 context,
                 id,
-                System.currentTimeMillis() + RIPETI_DOPO,
+                System.currentTimeMillis() + Impostazioni.ripetizioneMinuti(context) * 60000L,
                 true
         );
     }

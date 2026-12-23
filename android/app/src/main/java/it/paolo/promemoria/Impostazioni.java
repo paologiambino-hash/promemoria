@@ -1,0 +1,69 @@
+package it.paolo.promemoria;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Preferenze condivise tra l'interfaccia WebView e gli avvisi Android. */
+final class Impostazioni {
+    private static final String PREFERENZE = "promemoria_impostazioni";
+    private static final String NOME = "nome";
+    private static final String RIPETIZIONE = "ripetizione";
+    private static final String SUONO = "suono";
+    private static final String VIBRAZIONE = "vibrazione";
+    private static final String VOCE = "voce";
+
+    private Impostazioni() {}
+
+    private static SharedPreferences preferenze(Context context) {
+        return context.getApplicationContext()
+                .getSharedPreferences(PREFERENZE, Context.MODE_PRIVATE);
+    }
+
+    static synchronized void aggiorna(Context context, String json) {
+        try {
+            JSONObject valori = new JSONObject(json);
+            String nome = valori.optString(NOME, "Paolo").trim();
+            if (nome.isEmpty()) nome = "Paolo";
+            if (nome.length() > 30) nome = nome.substring(0, 30);
+
+            int ripetizione = valori.optInt(RIPETIZIONE, 1);
+            if (ripetizione != 1 && ripetizione != 5
+                    && ripetizione != 10 && ripetizione != 15) {
+                ripetizione = 1;
+            }
+
+            preferenze(context).edit()
+                    .putString(NOME, nome)
+                    .putInt(RIPETIZIONE, ripetizione)
+                    .putBoolean(SUONO, valori.optBoolean(SUONO, true))
+                    .putBoolean(VIBRAZIONE, valori.optBoolean(VIBRAZIONE, true))
+                    .putBoolean(VOCE, valori.optBoolean(VOCE, true))
+                    .apply();
+        } catch (JSONException ignored) {
+            // Un valore non valido non deve impedire l'apertura dell'app.
+        }
+    }
+
+    static String nome(Context context) {
+        return preferenze(context).getString(NOME, "Paolo");
+    }
+
+    static int ripetizioneMinuti(Context context) {
+        return preferenze(context).getInt(RIPETIZIONE, 1);
+    }
+
+    static boolean suono(Context context) {
+        return preferenze(context).getBoolean(SUONO, true);
+    }
+
+    static boolean vibrazione(Context context) {
+        return preferenze(context).getBoolean(VIBRAZIONE, true);
+    }
+
+    static boolean voce(Context context) {
+        return preferenze(context).getBoolean(VOCE, true);
+    }
+}
