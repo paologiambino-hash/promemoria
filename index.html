@@ -98,17 +98,20 @@
     /* Barra di inserimento: carta separata, sotto l'intestazione */
     form {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 14px 18px;
       margin: 18px 0 24px;
-      padding: 12px;
+      padding: 14px;
       background: var(--bianco);
       border-radius: 20px;
       box-shadow: var(--ombra);
     }
 
     input#nuova {
-      flex: 1;
+      flex: 0 0 100%;
+      width: 100%;
       min-width: 0;
       padding: 12px 10px;
       font-size: 1rem;
@@ -122,8 +125,8 @@
     input#nuova::placeholder { color: var(--grigio); }
 
     button.aggiungi {
-      width: 46px;
-      height: 46px;
+      width: 60px;
+      height: 60px;
       flex-shrink: 0;
       border: none;
       border-radius: 14px;
@@ -139,8 +142,8 @@
     button.aggiungi:active { transform: scale(0.92); background: var(--viola-scuro); }
 
     button.microfono {
-      width: 46px;
-      height: 46px;
+      width: 60px;
+      height: 60px;
       flex-shrink: 0;
       border: none;
       border-radius: 14px;
@@ -444,6 +447,7 @@
   <script>
     // L'elenco delle attività, salvato nella memoria del browser
     const CHIAVE = "promemoria-attivita";
+    const GIORNI_STORICO = 7;
 
     let attivita = carica();
 
@@ -457,6 +461,26 @@
 
     function salva() {
       localStorage.setItem(CHIAVE, JSON.stringify(attivita));
+    }
+
+    // Conserva oggi e i sei giorni precedenti. Le cose ancora da fare
+    // non vengono mai eliminate, neppure se il loro orario è passato.
+    function eliminaStoricoVecchio() {
+      const limite = new Date();
+      limite.setHours(0, 0, 0, 0);
+      limite.setDate(limite.getDate() - GIORNI_STORICO + 1);
+
+      const numeroPrecedente = attivita.length;
+      attivita = attivita.filter((item) => {
+        if (!item.fatta) return true;
+        if (!item.completataIl) return false;
+        const completata = new Date(item.completataIl);
+        return !Number.isNaN(completata.getTime()) && completata >= limite;
+      });
+
+      const cambiato = attivita.length !== numeroPrecedente;
+      if (cambiato) salva();
+      return cambiato;
     }
 
     // Disegna l'elenco sullo schermo
@@ -561,22 +585,18 @@
       const fatte = attivita.filter((a) => a.fatta);
 
       blocco.hidden = fatte.length === 0;
-      blocco.querySelector("summary").textContent = `📜 Storico delle cose fatte (${fatte.length})`;
+      blocco.querySelector("summary").textContent = `📜 Storico · ultimi 7 giorni (${fatte.length})`;
       contenuto.innerHTML = "";
 
       // Raggruppa per giorno di completamento
       const gruppi = {};
       fatte.forEach((item) => {
-        const chiave = item.completataIl ? item.completataIl.slice(0, 10) : "precedenti";
+        const chiave = item.completataIl.slice(0, 10);
         (gruppi[chiave] = gruppi[chiave] || []).push(item);
       });
 
-      // Prima i giorni più recenti; "precedenti" sempre in fondo
-      const giorni = Object.keys(gruppi).sort((a, b) => {
-        if (a === "precedenti") return 1;
-        if (b === "precedenti") return -1;
-        return a < b ? 1 : -1;
-      });
+      // Prima i giorni più recenti
+      const giorni = Object.keys(gruppi).sort().reverse();
 
       giorni.forEach((giorno) => {
         const titolo = document.createElement("h3");
@@ -611,7 +631,6 @@
 
     // Nome del giorno: "Oggi", "Ieri", oppure "martedì 23 dicembre 2025"
     function nomeGiorno(chiave) {
-      if (chiave === "precedenti") return "Completate in precedenza";
       const oggi = inLocale(new Date()).slice(0, 10);
       const ieri = inLocale(new Date(Date.now() - 86400000)).slice(0, 10);
       if (chiave === oggi) return "Oggi";
@@ -642,6 +661,7 @@
       oraDelGiorno >= 12 && oraDelGiorno < 18 ? "Buon pomeriggio 🌤️" :
       oraDelGiorno >= 18 && oraDelGiorno < 23 ? "Buonasera 🌙" : "Buonanotte 😴";
 
+    eliminaStoricoVecchio();
     mostra();
 
     // ---------- Assistente vocale ----------
@@ -830,6 +850,7 @@
     const RIPETI_OGNI = 60000; // 1 minuto
 
     function controllaPromemoria() {
+      const storicoCambiato = eliminaStoricoVecchio();
       const adesso = Date.now();
       let cambiato = false;
 
@@ -859,7 +880,7 @@
         }
       });
 
-      if (cambiato) { salva(); mostra(); }
+      if (cambiato || storicoCambiato) { salva(); mostra(); }
     }
 
     setInterval(controllaPromemoria, 20000); // controlla ogni 20 secondi
