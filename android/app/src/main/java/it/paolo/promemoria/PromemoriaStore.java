@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Conserva una copia dei soli promemoria attivi, leggibile anche senza aprire la WebView. */
+/** Copia delle attività da fare, disponibile anche senza aprire la WebView. */
 final class PromemoriaStore {
     private static final String PREFERENZE = "promemoria_android";
     private static final String ELENCO = "elenco";
@@ -53,6 +53,10 @@ final class PromemoriaStore {
         return risultato;
     }
 
+    static synchronized JSONArray attive(Context context) {
+        return leggi(context);
+    }
+
     static synchronized JSONObject trova(Context context, String id) {
         JSONArray elenco = leggi(context);
         for (int i = 0; i < elenco.length(); i++) {
@@ -74,7 +78,12 @@ final class PromemoriaStore {
             return;
         }
         scrivi(context, elenco);
-        AlarmScheduler.programma(context, id, quando, false);
+        if (quando > 0) {
+            AlarmScheduler.programma(context, id, quando, false);
+        } else {
+            AlarmScheduler.cancella(context, id);
+            NotificationHelper.annulla(context, id);
+        }
     }
 
     static synchronized void cancella(Context context, String id) {
@@ -91,22 +100,26 @@ final class PromemoriaStore {
             JSONArray attivita = new JSONArray(json);
             for (int i = 0; i < attivita.length(); i++) {
                 JSONObject item = attivita.optJSONObject(i);
-                if (item == null || item.optBoolean("fatta", false)
-                        || item.isNull("promemoria")) continue;
+                if (item == null || item.optBoolean("fatta", false)) continue;
 
-                String iso = item.optString("promemoria", "");
-                long quando = millisDaDataLocale(iso);
                 Object valoreId = item.opt("id");
-                if (valoreId == null || quando <= 0) continue;
-
+                if (valoreId == null) continue;
                 String id = String.valueOf(valoreId);
                 String testo = item.optString("testo", "Promemoria");
+                String iso = item.isNull("promemoria") ? "" : item.optString("promemoria", "");
+                long quando = millisDaDataLocale(iso);
+
                 JSONObject copia = new JSONObject();
                 copia.put("id", id);
                 copia.put("testo", testo);
                 copia.put("quando", quando);
                 aggiornato.put(copia);
-                AlarmScheduler.programma(context, id, quando, false);
+                if (quando > 0) {
+                    AlarmScheduler.programma(context, id, quando, false);
+                } else {
+                    AlarmScheduler.cancella(context, id);
+                    NotificationHelper.annulla(context, id);
+                }
             }
         } catch (JSONException eccezione) {
             return;
@@ -129,12 +142,9 @@ final class PromemoriaStore {
         for (int i = 0; i < elenco.length(); i++) {
             JSONObject oggetto = elenco.optJSONObject(i);
             if (oggetto == null) continue;
-            AlarmScheduler.programma(
-                    context,
-                    oggetto.optString("id"),
-                    oggetto.optLong("quando"),
-                    false
-            );
+            long quando = oggetto.optLong("quando");
+            if (quando <= 0) continue;
+            AlarmScheduler.programma(context, oggetto.optString("id"), quando, false);
         }
     }
 

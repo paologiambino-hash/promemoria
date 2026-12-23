@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -28,16 +29,19 @@ public class MainActivity extends Activity {
     private static final int RICHIESTA_VOCE = 41;
     private static final int PERMESSO_MICROFONO = 42;
     private static final int PERMESSO_NOTIFICHE = 43;
+    private static final int PERMESSO_GAIA = 44;
 
     private WebView webView;
     private TextToSpeech sintesi;
     private boolean sintesiPronta;
     private boolean richiestaAllarmeMostrata;
+    private boolean gaiaDaRiprendere;
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        GaiaService.aggiorna(this);
 
         webView = new WebView(this);
         WebSettings impostazioni = webView.getSettings();
@@ -56,6 +60,15 @@ public class MainActivity extends Activity {
                 int risultato = sintesi.setLanguage(Locale.ITALIAN);
                 sintesiPronta = risultato != TextToSpeech.LANG_MISSING_DATA
                         && risultato != TextToSpeech.LANG_NOT_SUPPORTED;
+                sintesi.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String utteranceId) {}
+                    @Override public void onDone(String utteranceId) {
+                        runOnUiThread(MainActivity.this::riprendiGaiaDopoVoce);
+                    }
+                    @Override public void onError(String utteranceId) {
+                        runOnUiThread(MainActivity.this::riprendiGaiaDopoVoce);
+                    }
+                });
             }
         });
     }
@@ -104,6 +117,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void preparaGaia() {
+        if (!Impostazioni.comandiBlocco(this)) {
+            GaiaService.aggiorna(this);
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMESSO_GAIA);
+            return;
+        }
+        GaiaService.aggiorna(this);
+    }
+
     private void avviaRiconoscimentoVocale() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -114,6 +140,8 @@ public class MainActivity extends Activity {
             return;
         }
 
+        gaiaDaRiprendere = Impostazioni.comandiBlocco(this);
+        GaiaService.pausa(this);
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT")
@@ -129,12 +157,21 @@ public class MainActivity extends Activity {
     }
 
     private void pronuncia(String testo) {
-        if (!Impostazioni.voce(this)) return;
+        if (!Impostazioni.voce(this)) {
+            riprendiGaiaDopoVoce();
+            return;
+        }
         runOnUiThread(() -> {
             if (sintesiPronta && sintesi != null) {
                 sintesi.speak(testo, TextToSpeech.QUEUE_FLUSH, null, "promemoria-voce");
-            }
+            } else riprendiGaiaDopoVoce();
         });
+    }
+
+    private void riprendiGaiaDopoVoce() {
+        if (!gaiaDaRiprendere) return;
+        gaiaDaRiprendere = false;
+        GaiaService.riprendi(this);
     }
 
     @Override
@@ -145,11 +182,14 @@ public class MainActivity extends Activity {
         if (resultCode == RESULT_OK && data != null) {
             ArrayList<String> risultati = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (risultati != null && !risultati.isEmpty()) {
-                eseguiJavascript("gestisciVoceAndroid(" + JSONObject.quote(risultati.get(0)) + ")");
+                String risposta = ComandiVocali.esegui(getApplicationContext(), risultati.get(0));
+                eseguiJavascript("annullaVoceAndroid();sincronizzaComandiAndroid()");
+                pronuncia(risposta);
                 return;
             }
         }
         eseguiJavascript("annullaVoceAndroid()");
+        riprendiGaiaDopoVoce();
     }
 
     @Override
@@ -159,10 +199,20 @@ public class MainActivity extends Activity {
 
         if (requestCode == PERMESSO_NOTIFICHE) {
             richiediAllarmiPrecisi();
+            GaiaService.aggiorna(this);
         } else if (requestCode == PERMESSO_MICROFONO) {
             if (concesso) avviaRiconoscimentoVocale();
             else eseguiJavascript("annullaVoceAndroid()");
+        } else if (requestCode == PERMESSO_GAIA) {
+            if (concesso) GaiaService.aggiorna(this);
+            else pronuncia("Per attivare Gaia devi consentire l'uso del microfono.");
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        eseguiJavascript("if (typeof sincronizzaComandiAndroid === 'function') sincronizzaComandiAndroid()");
     }
 
     @Override
@@ -200,6 +250,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void aggiornaImpostazioni(String json) {
             Impostazioni.aggiorna(getApplicationContext(), json);
+            runOnUiThread(() -> GaiaService.aggiorna(getApplicationContext()));
+        }
+
+        @JavascriptInterface
+        public void preparaGaia() {
+            runOnUiThread(MainActivity.this::preparaGaia);
+        }
+
+        @JavascriptInterface
+        public String prelevaComandi() {
+            return ComandiVocali.prelevaOperazioni(getApplicationContext());
         }
 
         @JavascriptInterface

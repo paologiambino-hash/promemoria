@@ -14,6 +14,7 @@ final class Impostazioni {
     private static final String SUONO = "suono";
     private static final String VIBRAZIONE = "vibrazione";
     private static final String VOCE = "voce";
+    private static final String COMANDI_BLOCCO = "comandi_blocco";
 
     private Impostazioni() {}
 
@@ -41,6 +42,7 @@ final class Impostazioni {
                     .putBoolean(SUONO, valori.optBoolean(SUONO, true))
                     .putBoolean(VIBRAZIONE, valori.optBoolean(VIBRAZIONE, true))
                     .putBoolean(VOCE, valori.optBoolean(VOCE, true))
+                    .putBoolean(COMANDI_BLOCCO, valori.optBoolean(COMANDI_BLOCCO, false))
                     .apply();
         } catch (JSONException ignored) {
             // Un valore non valido non deve impedire l'apertura dell'app.
@@ -65,5 +67,9 @@ final class Impostazioni {
 
     static boolean voce(Context context) {
         return preferenze(context).getBoolean(VOCE, true);
+    }
+
+    static boolean comandiBlocco(Context context) {
+        return preferenze(context).getBoolean(COMANDI_BLOCCO, false);
     }
 }

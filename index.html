@@ -280,6 +280,8 @@
       <label class="interruttore"><span>Suono dell'allarme</span><input id="impostazione-suono" type="checkbox"></label>
       <label class="interruttore"><span>Vibrazione</span><input id="impostazione-vibrazione" type="checkbox"></label>
       <label class="interruttore"><span>Conferme e avvisi parlati</span><input id="impostazione-voce" type="checkbox"></label>
+      <label id="opzione-gaia" class="interruttore" hidden><span>Attiva Gaia con “Gaia ci sei?”</span><input id="impostazione-gaia" type="checkbox"></label>
+      <p id="nota-gaia" class="nota-impostazioni" hidden>Mentre Gaia è attiva vedrai una notifica permanente e l'indicatore del microfono di Android. L'ascolto continuo può aumentare il consumo della batteria e alcuni telefoni potrebbero interromperlo per risparmiare energia.</p>
       <button id="autorizzazioni-android" class="pulsante-impostazioni" type="button" hidden>Gestisci autorizzazioni Android</button>
       <button id="salva-impostazioni" class="pulsante-impostazioni principale" type="button">Salva impostazioni</button>
       <p class="nota-impostazioni">Lo storico conserva automaticamente solo gli ultimi 7 giorni. Le attività e le impostazioni restano su questo dispositivo.</p>
@@ -291,7 +293,7 @@
     const CHIAVE_IMPOSTAZIONI = "promemoria-impostazioni";
     const GIORNI_STORICO = 7;
     const ANDROID = typeof window.AndroidPromemoria !== "undefined";
-    const IMPOSTAZIONI_BASE = { nome: "Paolo", tema: "automatico", ripetizione: 1, suono: true, vibrazione: true, voce: true };
+    const IMPOSTAZIONI_BASE = { nome: "Paolo", tema: "automatico", ripetizione: 1, suono: true, vibrazione: true, voce: true, comandiBlocco: false };
     let impostazioni = caricaImpostazioni();
     let attivita = carica();
 
@@ -311,6 +313,7 @@
         risultato.suono = risultato.suono !== false;
         risultato.vibrazione = risultato.vibrazione !== false;
         risultato.voce = risultato.voce !== false;
+        risultato.comandiBlocco = risultato.comandiBlocco === true;
         return risultato;
       } catch { return Object.assign({}, IMPOSTAZIONI_BASE); }
     }
@@ -333,6 +336,30 @@
     }
     function cancellaNativo(item) { if (ANDROID && item) AndroidPromemoria.cancella(String(item.id)); }
     function sincronizzaNativo() { if (ANDROID) AndroidPromemoria.sincronizza(JSON.stringify(attivita)); }
+
+    // Applica le operazioni eseguite da Gaia anche quando la WebView era chiusa.
+    function applicaComandiNativi() {
+      if (!ANDROID || typeof AndroidPromemoria.prelevaComandi !== "function") return false;
+      let operazioni;
+      try { operazioni = JSON.parse(AndroidPromemoria.prelevaComandi() || "[]"); } catch { return false; }
+      if (!Array.isArray(operazioni) || operazioni.length === 0) return false;
+      operazioni.forEach((op) => {
+        if (op.tipo === "aggiungi") {
+          attivita = attivita.filter((a) => String(a.id) !== String(op.id));
+          attivita.unshift({ id: op.id, testo: op.testo, fatta: false, promemoria: op.promemoria || null, notificato: false });
+        } else if (op.tipo === "completa") {
+          const item = attivita.find((a) => String(a.id) === String(op.id));
+          if (item) { item.fatta = true; item.completataIl = op.completataIl || inLocale(new Date()); }
+        } else if (op.tipo === "elimina") {
+          attivita = attivita.filter((a) => String(a.id) !== String(op.id));
+        }
+      });
+      salva();
+      return true;
+    }
+    function sincronizzaComandiAndroid() {
+      if (applicaComandiNativi()) { sincronizzaNativo(); mostra(); }
+    }
 
     function eliminaStoricoVecchio() {
       const limite = new Date();
@@ -490,7 +517,7 @@
     applicaImpostazioni();
     aggiornaSaluto();
     eliminaStoricoVecchio();
-    if (ANDROID) { aggiornaImpostazioniNative(); chiediPermessoNotifiche(); }
+    if (ANDROID) { aggiornaImpostazioniNative(); applicaComandiNativi(); chiediPermessoNotifiche(); }
     sincronizzaNativo();
     mostra();
 
@@ -502,6 +529,9 @@
       document.getElementById("impostazione-suono").checked = impostazioni.suono !== false;
       document.getElementById("impostazione-vibrazione").checked = impostazioni.vibrazione !== false;
       document.getElementById("impostazione-voce").checked = impostazioni.voce !== false;
+      document.getElementById("impostazione-gaia").checked = impostazioni.comandiBlocco === true;
+      document.getElementById("opzione-gaia").hidden = !ANDROID;
+      document.getElementById("nota-gaia").hidden = !ANDROID;
       document.getElementById("autorizzazioni-android").hidden = !ANDROID;
       pannelloImpostazioni.hidden = false;
       document.body.style.overflow = "hidden";
@@ -526,9 +556,12 @@
         suono: document.getElementById("impostazione-suono").checked,
         vibrazione: document.getElementById("impostazione-vibrazione").checked,
         voce: document.getElementById("impostazione-voce").checked,
+        comandiBlocco: document.getElementById("impostazione-gaia").checked,
       };
       localStorage.setItem(CHIAVE_IMPOSTAZIONI, JSON.stringify(impostazioni));
-      applicaImpostazioni(); aggiornaSaluto(); aggiornaImpostazioniNative(); chiudiImpostazioni();
+      applicaImpostazioni(); aggiornaSaluto(); aggiornaImpostazioniNative();
+      if (ANDROID && impostazioni.comandiBlocco && typeof AndroidPromemoria.preparaGaia === "function") AndroidPromemoria.preparaGaia();
+      chiudiImpostazioni();
     };
     document.getElementById("autorizzazioni-android").onclick = () => {
       if (ANDROID && typeof AndroidPromemoria.apriImpostazioniSistema === "function") AndroidPromemoria.apriImpostazioniSistema();

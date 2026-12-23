@@ -11,4 +11,20 @@ Questa versione usa `AlarmManager` e le notifiche di sistema, quindi gli avvisi 
 - Il riconoscimento e la sintesi vocali usano le funzioni di Android.
 - Le attività e le impostazioni restano salvate sul dispositivo.
 
-La compilazione automatica usa Java 17, Gradle 8.9 e Android Gradle Plugin 8.7.3. L'APK di prova è firmato con la chiave debug generata durante la compilazione ed è destinato all'installazione diretta, non alla pubblicazione sul Play Store.
+## Gaia, comandi vocali
+
+L'opzione **Attiva Gaia con “Gaia ci sei?”** avvia un servizio Android in primo piano con tipo microfono. È disattivata per impostazione predefinita e va attivata mentre l'app è aperta e il telefono è sbloccato. Android mostra una notifica permanente e l'indicatore del microfono finché il servizio è attivo.
+
+Dopo la frase **“Gaia, ci sei?”** si può dettare un comando:
+
+- **“Cosa devo fare?”** per ascoltare le attività ancora da fare;
+- **“Ho fatto…”** oppure **“Completa…”** per spostare un'attività nello storico;
+- **“Elimina…”** per eliminare un'attività;
+- **“Aggiungi…”** oppure **“Ricordami…”** per creare un'attività, anche con espressioni come “tra dieci minuti” o “domani alle nove”;
+- **“Aiuto”** per ascoltare i comandi disponibili.
+
+Le operazioni eseguite mentre la WebView è chiusa vengono conservate in una coda e applicate all'interfaccia quando l'app torna attiva. La copia Android comprende anche le attività senza orario, così i comandi possono trovarle.
+
+L'ascolto continuo aumenta il consumo energetico e dipende dal servizio di riconoscimento vocale installato. Alcuni produttori interrompono i servizi a schermo spento: in quel caso è necessario riaprire l'app e riattivare Gaia. Dopo un riavvio Android non viene riavviato automaticamente il microfono, perché le versioni recenti del sistema limitano questo tipo di servizio in background.
+
+La compilazione automatica usa Java 17, Gradle 8.9 e Android Gradle Plugin 8.7.3. Prima della compilazione viene anche controllata la sintassi JavaScript dell'interfaccia. L'APK di prova è firmato con la chiave debug generata durante la compilazione ed è destinato all'installazione diretta, non alla pubblicazione sul Play Store.
