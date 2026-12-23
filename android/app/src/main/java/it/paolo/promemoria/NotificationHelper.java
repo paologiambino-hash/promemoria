@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
@@ -86,6 +87,27 @@ final class NotificationHelper {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        boolean silenzioso = audioManager != null
+                && (audioManager.getRingerMode() == AudioManager.RINGER_MODE_SILENT
+                        || audioManager.getRingerMode() == AudioManager.RINGER_MODE_VIBRATE);
+
+        PendingIntent pienoSchermo = null;
+        if (silenzioso) {
+            Intent schermo = new Intent(context, PromemoriaActivity.class)
+                    .putExtra("id", id)
+                    .putExtra("testo", testo)
+                    .putExtra("quando", quando)
+                    .putExtra("ripetizione", ripetizione)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            pienoSchermo = PendingIntent.getActivity(
+                    context,
+                    id.hashCode() + 1,
+                    schermo,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+        }
+
         StringBuilder corpo = new StringBuilder(testo);
         if (quando > 0) {
             SimpleDateFormat formato = new SimpleDateFormat("EEEE d MMMM yyyy 'alle' HH:mm", Locale.ITALIAN);
@@ -93,11 +115,11 @@ final class NotificationHelper {
         }
         if (ripetizione) corpo.append("\nTe lo ricordo ancora.");
 
-        Notification notifica = new Notification.Builder(context, canale)
+        Notification.Builder costruttore = new Notification.Builder(context, canale)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("Ciao " + Impostazioni.nome(context))
-                .setContentText(corpo.toString())
-                .setStyle(new Notification.BigTextStyle().bigText(corpo.toString()))
+                .setContentText(corpo)
+                .setStyle(new Notification.BigTextStyle().bigText(corpo))
                 .setContentIntent(contenuto)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -105,8 +127,10 @@ final class NotificationHelper {
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true)
                 .setOnlyAlertOnce(false)
-                .setAutoCancel(true)
-                .build();
+                .setAutoCancel(true);
+        if (pienoSchermo != null) costruttore.setFullScreenIntent(pienoSchermo, true);
+
+        Notification notifica = costruttore.build();
 
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager != null) manager.notify(id, id.hashCode(), notifica);

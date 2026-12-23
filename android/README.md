@@ -4,6 +4,7 @@ Questa versione usa `AlarmManager` e le notifiche di sistema, quindi gli avvisi 
 
 - All'orario scelto viene emesso un avviso con il testo “Ciao” seguito dal nome scelto nell'app.
 - L'avviso mostra anche la **data e l'ora del promemoria**.
+- Se il telefono è in modalità silenziosa o vibrazione, Android può aprire una **finestra a schermo intero** con il promemoria.
 - Il menu **⋮ Impostazioni** permette di modificare nome, aspetto, intervallo di ripetizione, suono, vibrazione e avvisi parlati.
 - L'avviso si ripete ogni 1, 5, 10 o 15 minuti, secondo la preferenza, finché l'attività viene segnata come fatta o eliminata.
 - Suono e vibrazione delle notifiche usano canali Android distinti: il sistema non consente infatti di modificare queste caratteristiche su un canale già creato.
