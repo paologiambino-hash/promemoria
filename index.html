@@ -325,15 +325,35 @@
     }
 
     #storico summary {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
       cursor: pointer;
-      padding: 16px 18px;
+      margin: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--tinta);
       font-weight: 600;
       font-size: 0.95rem;
+      line-height: 1.4;
+      text-align: center;
       list-style: none;
     }
     #storico summary::-webkit-details-marker { display: none; }
+    #storico summary::after { content: "▾"; font-size: 1.1rem; }
+    #storico[open] summary::after { transform: rotate(180deg); }
 
     #storico-contenuto { padding: 0 18px 16px; }
+
+    .storico-vuoto {
+      margin: 4px 0 8px;
+      padding: 12px 0;
+      color: var(--grigio);
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
 
     .data-storico {
       font-size: 0.8rem;
@@ -433,7 +453,7 @@
     <ul id="lista"></ul>
     <p id="vuoto" class="vuoto" hidden>Non hai nulla da fare. Goditela! 😎</p>
 
-    <details id="storico" hidden>
+    <details id="storico">
       <summary>📜 Storico delle cose fatte</summary>
       <div id="storico-contenuto"></div>
     </details>
@@ -584,9 +604,16 @@
       const contenuto = document.getElementById("storico-contenuto");
       const fatte = attivita.filter((a) => a.fatta);
 
-      blocco.hidden = fatte.length === 0;
       blocco.querySelector("summary").textContent = `📜 Storico · ultimi 7 giorni (${fatte.length})`;
       contenuto.innerHTML = "";
+
+      if (fatte.length === 0) {
+        const messaggio = document.createElement("p");
+        messaggio.className = "storico-vuoto";
+        messaggio.textContent = "Nessuna attività completata negli ultimi 7 giorni.";
+        contenuto.append(messaggio);
+        return;
+      }
 
       // Raggruppa per giorno di completamento
       const gruppi = {};
