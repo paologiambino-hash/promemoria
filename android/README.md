@@ -3,12 +3,13 @@
 Questa versione usa `AlarmManager` e le notifiche di sistema, quindi gli avvisi non dipendono da una pagina web lasciata aperta.
 
 - All'orario scelto viene emesso un avviso con il testo “Ciao” seguito dal nome scelto nell'app.
-- Il menu **⋮ Impostazioni** permette di modificare nome, aspetto, intervallo di ripetizione, suono, vibrazione e avvisi parlati.
+- Il menu **⋮ Impostazioni** permette di modificare nome, aspetto, intervallo di ripetizione, suono, vibrazione, avvisi parlati e volume della voce.
 - L'avviso si ripete ogni 1, 5, 10 o 15 minuti, secondo la preferenza, finché l'attività viene segnata come fatta o eliminata.
 - Suono e vibrazione delle notifiche usano canali Android distinti: il sistema non consente infatti di modificare queste caratteristiche su un canale già creato.
 - Il pulsante **Gestisci autorizzazioni Android** apre la pagina delle impostazioni dell'app; all'avvio l'app chiede anche l'accesso a notifiche e allarmi esatti.
 - Dopo il riavvio del telefono i promemoria vengono programmati di nuovo.
 - Il riconoscimento e la sintesi vocali usano le funzioni di Android.
+- Il volume della voce di Gaia e degli avvisi parlati si regola dalle Impostazioni, da 0 a 100.
 - Le attività e le impostazioni restano salvate sul dispositivo.
 
 ## Gaia, comandi vocali
@@ -25,6 +26,6 @@ Dopo la frase **“Gaia, ci sei?”** si può dettare un comando:
 
 Le operazioni eseguite mentre la WebView è chiusa vengono conservate in una coda e applicate all'interfaccia quando l'app torna attiva. La copia Android comprende anche le attività senza orario, così i comandi possono trovarle.
 
-L'ascolto continuo aumenta il consumo energetico e dipende dal servizio di riconoscimento vocale installato. Alcuni produttori interrompono i servizi a schermo spento: in quel caso è necessario riaprire l'app e riattivare Gaia. Dopo un riavvio Android non viene riavviato automaticamente il microfono, perché le versioni recenti del sistema limitano questo tipo di servizio in background.
+L'ascolto continuo aumenta il consumo energetico e dipende dal servizio di riconoscimento vocale installato. L'indicatore del microfono può lampeggiare: Android lo mostra durante ogni singola sessione di riconoscimento, e l'app riapre subito l'ascolto quando la sessione termina. Alcuni produttori interrompono i servizi a schermo spento: in quel caso è necessario riaprire l'app e riattivare Gaia. Dopo un riavvio Android non viene riavviato automaticamente il microfono, perché le versioni recenti del sistema limitano questo tipo di servizio in background.
 
 La compilazione automatica usa Java 17, Gradle 8.9 e Android Gradle Plugin 8.7.3. Prima della compilazione viene anche controllata la sintassi JavaScript dell'interfaccia. L'APK di prova è firmato con la chiave debug generata durante la compilazione ed è destinato all'installazione diretta, non alla pubblicazione sul Play Store.

@@ -163,7 +163,9 @@ public class MainActivity extends Activity {
         }
         runOnUiThread(() -> {
             if (sintesiPronta && sintesi != null) {
-                sintesi.speak(testo, TextToSpeech.QUEUE_FLUSH, null, "promemoria-voce");
+                Bundle parametri = new Bundle();
+                parametri.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Impostazioni.voceVolume(this));
+                sintesi.speak(testo, TextToSpeech.QUEUE_FLUSH, parametri, "promemoria-voce");
             } else riprendiGaiaDopoVoce();
         });
     }

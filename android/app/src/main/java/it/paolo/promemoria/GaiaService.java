@@ -230,11 +230,17 @@ public class GaiaService extends Service implements RecognitionListener {
         if (riconoscimento != null) riconoscimento.cancel();
         ComandoVocaleHelper.mostra(this, "Sì, dimmi", "Gaia ha riconosciuto la frase di attivazione.");
         if (Impostazioni.voce(this) && sintesiPronta && sintesi != null) {
-            sintesi.speak("Sì, dimmi.", TextToSpeech.QUEUE_FLUSH, null, "gaia-invito");
+            parlaConVolume("Sì, dimmi.", "gaia-invito");
         } else {
             segnaleAcustico();
             vaiInAttesaDiComando(450);
         }
+    }
+
+    private void parlaConVolume(String testo, String id) {
+        Bundle parametri = new Bundle();
+        parametri.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Impostazioni.voceVolume(this));
+        sintesi.speak(testo, TextToSpeech.QUEUE_FLUSH, parametri, id);
     }
 
     private void segnaleAcustico() {
@@ -251,7 +257,7 @@ public class GaiaService extends Service implements RecognitionListener {
         String risposta = ComandiVocali.esegui(getApplicationContext(), frase);
         ComandoVocaleHelper.mostra(this, "Comando eseguito", risposta);
         if (Impostazioni.voce(this) && sintesiPronta && sintesi != null) {
-            sintesi.speak(risposta, TextToSpeech.QUEUE_FLUSH, null, "gaia-risposta");
+            parlaConVolume(risposta, "gaia-risposta");
         } else {
             vaiInAttesaDiGaia(1600);
         }
@@ -279,13 +285,12 @@ public class GaiaService extends Service implements RecognitionListener {
             String risposta = "Non ho capito il comando. Quando vuoi riprovare, di' di nuovo: Gaia ci sei?";
             ComandoVocaleHelper.mostra(this, "Comando non riconosciuto", risposta);
             if (Impostazioni.voce(this) && sintesiPronta && sintesi != null) {
-                sintesi.speak(risposta, TextToSpeech.QUEUE_FLUSH, null, "gaia-risposta");
+                parlaConVolume(risposta, "gaia-risposta");
             } else vaiInAttesaDiGaia(800);
             return;
         }
         erroriConsecutivi++;
-        long ritardo = Math.min(15000, 400L * (1L << Math.min(erroriConsecutivi, 5)));
-        programmaRipresa(ritardo);
+        programmaRipresa(erroriConsecutivi == 1 ? 0 : 250);
     }
 
     @Override
@@ -294,9 +299,9 @@ public class GaiaService extends Service implements RecognitionListener {
         String frase = testi == null || testi.isEmpty() ? "" : testi.get(0);
         if (fase == ATTESA_GAIA) {
             if (contieneAttivazione(frase)) attivazioneRiconosciuta();
-            else vaiInAttesaDiGaia(250);
+            else vaiInAttesaDiGaia(0);
         } else if (fase == ATTESA_COMANDO) {
-            if (frase.isEmpty()) vaiInAttesaDiGaia(500);
+            if (frase.isEmpty()) vaiInAttesaDiGaia(0);
             else eseguiComando(frase);
         }
     }
