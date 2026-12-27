@@ -14,12 +14,30 @@ public class PromemoriaReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(azione)
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(azione)) {
             PromemoriaStore.ripianifica(context);
+            UfficioSync.pianifica(context);
+            UfficioSync.programmaControllo(context);
+            return;
+        }
+        if (UfficioSync.AZIONE_CONTROLLO.equals(azione)) {
+            PendingResult attesa = goAsync();
+            Context applicazione = context.getApplicationContext();
+            new Thread(() -> {
+                try {
+                    UfficioSync.sincronizza(applicazione);
+                } finally {
+                    attesa.finish();
+                }
+            }).start();
             return;
         }
         if (!AlarmScheduler.AZIONE_ALLARME.equals(azione)) return;
 
         String id = intent.getStringExtra("id");
         if (id == null) return;
+        if (id.startsWith(UfficioDati.PREFISSO)) {
+            UfficioSync.suona(context, id);
+            return;
+        }
         JSONObject promemoria = PromemoriaStore.trova(context, id);
         if (promemoria == null) {
             AlarmScheduler.cancella(context, id);

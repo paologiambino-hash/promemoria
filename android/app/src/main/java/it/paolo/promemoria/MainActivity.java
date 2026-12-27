@@ -226,6 +226,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         eseguiJavascript("if (typeof sincronizzaComandiAndroid === 'function') sincronizzaComandiAndroid()");
+        aggiornaUfficio();
+    }
+
+    private void aggiornaUfficio() {
+        new Thread(() -> {
+            UfficioSync.sincronizza(getApplicationContext());
+            eseguiJavascript("if (typeof mostraUfficio === 'function') mostraUfficio()");
+        }).start();
     }
 
     @Override
@@ -245,6 +253,29 @@ public class MainActivity extends Activity {
     }
 
     public class PonteAndroid {
+        @JavascriptInterface
+        public String statoUfficio() {
+            return UfficioSync.stato(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void collegaUfficio(String codice) {
+            new Thread(() -> {
+                String errore = UfficioSync.collega(getApplicationContext(), codice);
+                eseguiJavascript("ufficioCollegato(" + JSONObject.quote(errore) + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void scollegaUfficio() {
+            UfficioSync.scollega(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void aggiornaUfficio() {
+            runOnUiThread(MainActivity.this::aggiornaUfficio);
+        }
+
         @JavascriptInterface
         public void programma(String id, String testo, long quando) {
             PromemoriaStore.programma(getApplicationContext(), id, testo, quando);

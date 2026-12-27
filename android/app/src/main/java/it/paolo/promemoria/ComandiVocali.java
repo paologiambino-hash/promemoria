@@ -105,7 +105,8 @@ final class ComandiVocali {
 
     private static String elenco(Context context) {
         JSONArray attive = PromemoriaStore.attive(context);
-        if (attive.length() == 0) return "Non hai nulla da fare. Goditi il tuo tempo!";
+        String ufficio = UfficioSync.riepilogoVocale(context);
+        if (attive.length() == 0) return ufficio.isEmpty() ? "Non hai nulla da fare. Goditi il tuo tempo!" : ufficio;
         StringBuilder risposta = new StringBuilder();
         risposta.append(attive.length() == 1 ? "Hai una cosa da fare: " : "Hai ")
                 .append(attive.length() == 1 ? "" : attive.length() + " cose da fare: ");
@@ -118,6 +119,7 @@ final class ComandiVocali {
         }
         if (attive.length() > massimo) risposta.append("; e altre ").append(attive.length() - massimo).append(".");
         else risposta.append(".");
+        if (!ufficio.isEmpty()) risposta.append(" ").append(ufficio);
         return risposta.toString();
     }
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gli appuntamenti dell'ufficio non vanno nel cloud né passano a un altro telefono. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="promemoria_ufficio.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="promemoria_ufficio.xml" />
+    </device-transfer>
+</data-extraction-rules>

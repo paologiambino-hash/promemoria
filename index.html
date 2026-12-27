@@ -165,6 +165,15 @@
       padding: 8px 16px; font-size: 0.85rem; cursor: pointer; margin-bottom: 6px;
     }
 
+    #ufficio { background: var(--tinta); border-radius: 18px; padding: 14px 16px; margin: 0 0 14px; }
+    #ufficio[hidden] { display: none; }
+    .riga-ufficio { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .riga-ufficio h2 { margin: 0; font-size: 1.05rem; color: var(--testo); }
+    .riga-ufficio button { border: none; border-radius: 999px; padding: 8px 14px; background: var(--bianco); color: var(--testo); cursor: pointer; }
+    #lista-ufficio { list-style: none; margin: 8px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+    #lista-ufficio li { display: block; background: var(--bianco); color: var(--testo); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+    #lista-ufficio small { display: block; color: var(--grigio); }
+    #campo-ufficio[hidden] { display: none; }
     .pannello-impostazioni {
       position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
       padding: 20px 12px max(20px, env(safe-area-inset-bottom)); background: rgba(20, 20, 35, 0.55);
@@ -241,6 +250,11 @@
       <button class="microfono" id="microfono" type="button" aria-label="Aggiungi con la voce">🎤</button>
       <button class="aggiungi" type="submit" aria-label="Aggiungi">+</button>
     </form>
+    <section id="ufficio" hidden>
+      <div class="riga-ufficio"><h2>🏢 Dall'ufficio</h2><button id="aggiorna-ufficio" type="button">Aggiorna</button></div>
+      <ul id="lista-ufficio"></ul>
+      <p id="stato-ufficio" class="nota-impostazioni"></p>
+    </section>
     <ul id="lista"></ul>
     <p id="vuoto" class="vuoto" hidden>Non hai nulla da fare. Goditela! 😎</p>
     <details id="storico">
@@ -293,6 +307,12 @@
       </div>
       <label id="opzione-gaia" class="interruttore" hidden><span>Attiva Gaia con “Gaia ci sei?”</span><input id="impostazione-gaia" type="checkbox"></label>
       <p id="nota-gaia" class="nota-impostazioni" hidden>Mentre Gaia è attiva vedrai una notifica permanente e l'indicatore del microfono di Android. L'ascolto continuo può aumentare il consumo della batteria e alcuni telefoni potrebbero interromperlo per risparmiare energia.</p>
+      <div id="campo-ufficio" class="campo-impostazione" hidden>
+        <span>Collegamento all'ufficio</span>
+        <input id="codice-ufficio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+        <button id="collega-ufficio" class="pulsante-impostazioni" type="button">Collega</button>
+        <p id="esito-ufficio" class="nota-impostazioni"></p>
+      </div>
       <button id="autorizzazioni-android" class="pulsante-impostazioni" type="button" hidden>Gestisci autorizzazioni Android</button>
       <button id="salva-impostazioni" class="pulsante-impostazioni principale" type="button">Salva impostazioni</button>
       <p class="nota-impostazioni">Lo storico conserva automaticamente solo gli ultimi 7 giorni. Le attività e le impostazioni restano su questo dispositivo.</p>
@@ -564,6 +584,56 @@
     if (ANDROID) { aggiornaImpostazioniNative(); applicaComandiNativi(); chiediPermessoNotifiche(); }
     sincronizzaNativo();
     mostra();
+
+    /* ---------- appuntamenti dell'ufficio (solo app Android) ---------- */
+    const UFFICIO = ANDROID && typeof window.AndroidPromemoria.statoUfficio === "function";
+    function datiUfficio() {
+      try { return JSON.parse(window.AndroidPromemoria.statoUfficio()); } catch (e) { return {}; }
+    }
+    function mostraUfficio() {
+      if (!UFFICIO) return;
+      const dati = datiUfficio();
+      document.getElementById("ufficio").hidden = !dati.collegato;
+      document.getElementById("codice-ufficio").hidden = !!dati.collegato;
+      document.getElementById("collega-ufficio").textContent = dati.collegato ? "Scollega dall'ufficio" : "Collega";
+      if (!dati.collegato) return;
+      const lista = document.getElementById("lista-ufficio");
+      lista.textContent = "";
+      (dati.voci || []).forEach((v) => {
+        const riga = document.createElement("li");
+        const quando = document.createElement("small");
+        quando.textContent = new Date(v.quando).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+        riga.append(quando, document.createTextNode(v.testo));
+        lista.appendChild(riga);
+      });
+      const quandoAggiornato = dati.aggiornato ? "Elenco del " + new Date(dati.aggiornato).toLocaleString("it-IT") + ". " : "";
+      document.getElementById("stato-ufficio").textContent = (dati.errore ? dati.errore + " " : "")
+        + quandoAggiornato + ((dati.voci || []).length ? "Si modificano dal gestionale." : "Nessun appuntamento in programma.");
+    }
+    function ufficioCollegato(errore) {
+      document.getElementById("esito-ufficio").textContent = errore || "Collegato.";
+      document.getElementById("collega-ufficio").disabled = false;
+      if (!errore) document.getElementById("codice-ufficio").value = "";
+      mostraUfficio();
+    }
+    if (UFFICIO) {
+      document.getElementById("campo-ufficio").hidden = false;
+      document.getElementById("aggiorna-ufficio").onclick = () => window.AndroidPromemoria.aggiornaUfficio();
+      document.getElementById("collega-ufficio").onclick = () => {
+        const esito = document.getElementById("esito-ufficio");
+        if (datiUfficio().collegato) {
+          if (!confirm("Scollegare il telefono? Gli appuntamenti dell'ufficio e i loro avvisi verranno tolti.")) return;
+          window.AndroidPromemoria.scollegaUfficio();
+          esito.textContent = "Scollegato.";
+          mostraUfficio();
+          return;
+        }
+        document.getElementById("collega-ufficio").disabled = true;
+        esito.textContent = "Collegamento in corso…";
+        window.AndroidPromemoria.collegaUfficio(document.getElementById("codice-ufficio").value);
+      };
+      mostraUfficio();
+    }
 
     const pannelloImpostazioni = document.getElementById("pannello-impostazioni");
     function apriImpostazioni() {

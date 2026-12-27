@@ -380,7 +380,7 @@ public class GaiaService extends Service implements RecognitionListener {
         fase = RISPOSTA;
         erroriConsecutivi = 0;
         String risposta = ComandiVocali.esegui(getApplicationContext(), frase);
-        ComandoVocaleHelper.mostra(this, "Comando eseguito", risposta);
+        ComandoVocaleHelper.mostra(this, "Comando eseguito", UfficioSync.perNotifica(risposta));
         if (Impostazioni.voce(this) && sintesiPronta && sintesi != null) {
             parlaConVolume(risposta, "gaia-risposta");
         } else {
